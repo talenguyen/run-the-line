@@ -1,0 +1,32 @@
+{
+  "name": "run-the-line-skills",
+  "version": "1.0.0",
+  "description": "Agent Skills for the Run-the-Line methodology — a structured pipeline for AI coding agents to go from vague ask to merged code with quality gates at every station.",
+  "author": "talenguyen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/talenguyen/run-the-line"
+  },
+  "keywords": [
+    "agent-skills",
+    "ai-coding",
+    "tdd",
+    "pipeline",
+    "code-quality",
+    "pre-commit",
+    "skills"
+  ],
+  "files": [
+    "AGENTS.md",
+    "harness.md",
+    "skills/",
+    "tools/",
+    "docs/",
+    "install.sh"
+  ],
+  "scripts": {
+    "check": "bash tools/check-line.sh",
+    "test": "bash tools/check-line.test.sh"
+  }
+}

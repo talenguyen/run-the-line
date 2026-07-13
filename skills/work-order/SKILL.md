@@ -1,0 +1,59 @@
+---
+name: work-order
+description: Turn a vague ask into a verifiable work order with business rules, acceptance criteria, edge cases, and off-limits. Stop for human approval (Gate 1) before any design or code. Use at the start of every feature or change.
+---
+
+## Procedure
+
+1. **State the ask** in 1–2 sentences. Send it back to the human; get confirmation before continuing.
+2. **Write business rules.** One testable, observable behavior per line. No implementation details.
+3. **Write acceptance criteria.** At least 3 checkboxes. Each maps to a business rule. A stranger must be able to verify each box.
+4. **List edge cases.** Include concurrency, boundary conditions, missing inputs, clock skew.
+5. **Declare off-limits.** State what the agent must not touch: existing auth, new dependencies, multi-node coordination. Make each off-limit concrete enough to review against.
+6. **State assumptions.** For anything not clarified, write a labeled, low-risk assumption and move on. Do not ask the human about it.
+
+## Elicitation rules
+
+- Ask the human only when the answer changes: public behavior, a security boundary, data handling, a failure mode, or existing behavior that must stay unchanged.
+- Ask one question at a time. Propose a recommended answer.
+- Search the codebase for facts. Only ask the human about decisions.
+- Stay on *what* and *why*. Stop if you reach for data structures or function names.
+
+## Output format
+
+```markdown
+# Work Order: <title>
+
+## Context
+<1–2 sentences>
+
+## Business rules
+1. <testable rule — observable behavior>
+2. ...
+
+## Acceptance criteria
+- [ ] <outcome a stranger could verify>
+- [ ] ...
+
+## Edge cases
+- <...>
+
+## Off-limits
+- <...>
+
+## Assumptions (labeled, low-risk)
+- <...>
+```
+
+## Gate 1 — stop for approval
+
+Present the work order and stop. Do not continue:
+
+> "N rules, M acceptance criteria, P edge cases. Approve, or what should change?"
+
+After approval, proceed to `skills/plan-parts/SKILL.md`.
+
+## Guardrails
+
+- Keep the work order shorter than the code would be. It defines what correct looks like, not how to build it.
+- Every business rule must have a matching acceptance criterion. Every edge case must be a planned test or a noted inspection check.

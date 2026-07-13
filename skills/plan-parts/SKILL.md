@@ -1,0 +1,61 @@
+---
+name: plan-parts
+description: Split an approved work order into independently-testable parts, each with its own acceptance criteria, and draw the acyclic dependency graph. Use after Gate 1 when the work order is approved.
+---
+
+## Procedure
+
+1. **Read the approved work order.** Every business rule and acceptance criterion must land in exactly one part.
+2. **Identify seams.** Split at natural boundaries: pure logic vs. persistence vs. wiring vs. admin paths vs. endpoints.
+3. **Draft each part:**
+   - Short name and one-line purpose.
+   - Which business rules from the work order it covers.
+   - Its own acceptance criteria — a subset of the feature's criteria.
+   - Its dependencies — list other parts whose types, data, or interface it consumes.
+4. **Draw the dependency graph.** Use mermaid or a text diagram.
+
+## Decomposition rules
+
+- Each part must have at least one acceptance criterion testable in isolation. Split until every part does.
+- Each part must be small enough for a focused review. If the diff would exceed ~100 lines, split further.
+- A part depends on another only when it consumes that part's types, data, or interface. Do not add guessed dependencies.
+
+## Output format
+
+```markdown
+# Implementation Plan: <feature>
+
+## Parts
+
+### Part A: <name>
+Covers rules: X, Y.
+Depends on: nothing.
+Acceptance:
+- [ ] <criterion A1>
+- [ ] <criterion A2>
+
+### Part B: <name>
+Covers rules: Z.
+Depends on: A.
+Acceptance:
+- [ ] <criterion B1>
+
+## Dependency graph
+```mermaid
+graph LR
+    A[A. name] --> B[B. name]
+```
+
+Text form: A → B.
+
+## Ready set
+Start: {A}. After A merges: {B}.
+```
+
+## Sequential-first rule
+
+Run parts one at a time, even when the graph permits parallel work. Only fan out when the single-agent line has been reliable for at least a week without a defect escape.
+
+## Stop for confirmation
+
+Present the plan to the human. After confirmation, proceed to `skills/make-tasks/SKILL.md`.

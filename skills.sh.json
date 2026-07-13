@@ -1,0 +1,20 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Pipeline",
+      "description": "The core line — go from vague ask to merged code through six stations with quality gates.",
+      "skills": [
+        "setup-line",
+        "work-order",
+        "plan-parts",
+        "make-tasks",
+        "run-task",
+        "project-loop",
+        "inspect",
+        "field-return"
+      ]
+    }
+  ]
+}
