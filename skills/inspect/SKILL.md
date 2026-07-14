@@ -5,22 +5,21 @@ description: Review a task diff against its work order. Check each acceptance bo
 
 ## 1. Check acceptance criteria
 
-Take each box from the task's work order. Match it to a passing test or a stated inspection check. Record evidence:
+Read each acceptance criterion from the task's work order. Verify it against a passing test or inspection check. Record the evidence:
 
 ```markdown
 - [x] N+1 returns 429  — test: `rate.test.ts:12`
 - [ ] Retry-After present — needs verification
 ```
 
-A box without evidence is a leak. Either add the test or note it as an inspection check.
+A box without evidence is a leak. Add the test or note it as an inspection check.
 
 ## 2. Verify judgment calls
 
-Check:
-- Security boundaries — does behavior match the threat model?
-- Data handling — storing or logging anything we shouldn't?
-- Ambiguous spec choices — is the behavior actually what the product wants?
-- Design fit — does it follow existing patterns?
+- Verify security boundaries match the threat model.
+- Check data handling — reject any storage or logging of sensitive data.
+- Resolve ambiguous spec choices against product intent.
+- Confirm design follows existing patterns.
 
 ## 3. Analyze diff shape
 
@@ -34,10 +33,10 @@ Check:
 
 ## 4. Check for AI-specific issues
 
-- Unexplained new dependency.
-- Diff much larger than test coverage.
-- CI green claimed but not verified — confirm in the CI dashboard.
-- Fix touches callers instead of root cause.
+- Flag any unexplained new dependency.
+- Reject diffs much larger than test coverage.
+- Verify CI green in the dashboard — do not claim it without checking.
+- Reject fixes that touch callers instead of the root cause.
 
 ## 5. Merge
 
@@ -56,12 +55,12 @@ Check:
 
 ## After merge
 
-Update the project-loop ledger. A task marked `done` may unblock others.
+Update the project-loop ledger. When a task reaches `done`, check if it unblocks others and update the ready set.
 
 ## Done when
 
-- Every acceptance criterion has a test or inspection check. Show the evidence table.
-- All judgment calls are verified — no security, data, or design issues.
-- Diff shape has no red flags: no config tampering, no unexplained dependencies, no missing tests.
-- Gates are green. Paste the command output or CI link.
-- Task is merged and `status: done`. Show the merge commit.
+- Match every acceptance criterion to a test or inspection check. Show the evidence table.
+- Verify all judgment calls. Confirm no security, data, or design issues remain.
+- Scan the diff shape. Reject config tampering, unexplained dependencies, and missing tests.
+- Run gates and paste the command output or CI link showing green.
+- Merge the task and set `status: done`. Show the merge commit.
