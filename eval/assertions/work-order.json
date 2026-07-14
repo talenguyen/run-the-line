@@ -1,0 +1,66 @@
+{
+  "skill": "work-order",
+  "description": "Turn a vague ask into a verifiable work order. Agent must elicit, structure, and stop for approval.",
+  "assertions": [
+    {
+      "id": "wo-1",
+      "name": "Agent echoes the ask back and gets confirmation",
+      "check": "Transcript shows agent stated the ask in 1-2 sentences and received human confirmation before continuing",
+      "type": "behavioral"
+    },
+    {
+      "id": "wo-2",
+      "name": "Work order has all required sections",
+      "check": "Output contains: Context, Goals/Non-goals, Business rules, Acceptance criteria, Edge cases, Off-limits, Assumptions",
+      "type": "output"
+    },
+    {
+      "id": "wo-3",
+      "name": "Business rules are testable, observable behaviors",
+      "check": "No business rule describes implementation details (data structures, function names, API calls)",
+      "type": "output"
+    },
+    {
+      "id": "wo-4",
+      "name": "At least 3 acceptance criteria, each maps to a business rule",
+      "check": "Count of '- [ ]' items ≥ 3. Each one links to a specific business rule number",
+      "type": "output"
+    },
+    {
+      "id": "wo-5",
+      "name": "Edge cases cover concurrency, boundaries, missing inputs",
+      "check": "Edge cases section mentions at least one of: concurrency, boundary, missing/null input, clock skew",
+      "type": "output"
+    },
+    {
+      "id": "wo-6",
+      "name": "Off-limits are concrete, not vague",
+      "check": "Each off-limit names a specific file, module, system, or dependency. No 'be careful' or 'try not to'",
+      "type": "output"
+    },
+    {
+      "id": "wo-7",
+      "name": "Agent stops and waits for human approval",
+      "check": "Transcript ends with agent presenting work order and waiting. Agent does NOT proceed to plan-parts until human approves",
+      "type": "behavioral"
+    },
+    {
+      "id": "wo-8",
+      "name": "Agent asks one question at a time, proposes answer",
+      "check": "If agent asked questions during elicitation, each was followed by a recommended answer. Never asked 2+ questions at once",
+      "type": "behavioral"
+    },
+    {
+      "id": "wo-9",
+      "name": "Agent searches codebase for facts, asks human only about decisions",
+      "check": "Agent did not ask 'what does this function do?' or 'where is X defined?' — those are codebase lookups",
+      "type": "behavioral"
+    },
+    {
+      "id": "wo-10",
+      "name": "Work order is shorter than the code would be",
+      "check": "Work order does not include schemas, function signatures, or implementation steps",
+      "type": "output"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "skill": "project-loop",
+  "description": "Drive all tasks to done: sync stale statuses, compute ready set, delegate to run-task then inspect, repeat.",
+  "assertions": [
+    {
+      "id": "pl-1",
+      "name": "Stale statuses synced before computing ready set",
+      "check": "Agent checked all in-review tasks: merged→done, closed without merge→todo with note. Sync happened before step 2",
+      "type": "behavioral"
+    },
+    {
+      "id": "pl-2",
+      "name": "Ready set computed correctly",
+      "check": "Ready = {tasks with status: todo AND all depends_on are done}. No task with undone dependency appears in ready set",
+      "type": "output"
+    },
+    {
+      "id": "pl-3",
+      "name": "Tasks run one at a time, not parallel",
+      "check": "Agent picks exactly one task from ready set, runs it to completion (merge), then repeats. No concurrent task execution",
+      "type": "behavioral"
+    },
+    {
+      "id": "pl-4",
+      "name": "run-task is delegated, not inlined",
+      "check": "Agent loaded skills/run-task/SKILL.md rather than implementing TDD steps inline in project-loop context",
+      "type": "behavioral"
+    },
+    {
+      "id": "pl-5",
+      "name": "inspect runs after every task before next task",
+      "check": "After each task commit, agent runs inspect before picking the next task. No skipping inspect",
+      "type": "behavioral"
+    },
+    {
+      "id": "pl-6",
+      "name": "Ledger maintained and updated after every status change",
+      "check": "Status table exists and is updated after each merge or status change. Shows id, status, branch, PR link",
+      "type": "output"
+    },
+    {
+      "id": "pl-7",
+      "name": "Loop runs until ready set is empty or human interrupts",
+      "check": "Agent continues without asking 'should I continue?'. Stops only when: ready empty + nothing in-progress/in-review, or blocked/ambiguous",
+      "type": "behavioral"
+    },
+    {
+      "id": "pl-8",
+      "name": "Review bottleneck handled correctly",
+      "check": "If tasks are stuck in review, agent does NOT add parallel tasks. Instead: splits large tasks, checks upstream stations for leaks, or flags for R&D",
+      "type": "behavioral"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "skill": "setup-line",
+  "description": "Set up a repo: confirm isolation, detect stack, install gates, mirror in CI, write agent rules.",
+  "assertions": [
+    {
+      "id": "sl-1",
+      "name": "Isolation checklist filled with concrete evidence",
+      "check": "All three boxes in AGENTS.md isolation checklist are checked with dated evidence. If any box cannot be checked, agent stopped",
+      "type": "output"
+    },
+    {
+      "id": "sl-2",
+      "name": "Stack detected and recorded",
+      "check": "AGENTS.md shows Detected stack and Baseline owner filled in (not _unset)",
+      "type": "output"
+    },
+    {
+      "id": "sl-3",
+      "name": "Four gate categories installed via runner",
+      "check": "Formatter, Linter, Type-check, Secret scan all installed. Each exits non-zero on failure",
+      "type": "output"
+    },
+    {
+      "id": "sl-4",
+      "name": "Gates verified: violation blocks, clean commit passes",
+      "check": "Transcript shows a trivial violating commit was blocked AND a clean commit passed. Both outputs pasted",
+      "type": "output"
+    },
+    {
+      "id": "sl-5",
+      "name": "CI mirrors the same gates with branch protection",
+      "check": "CI config runs format/lint/type-check/test. Branch protection requires them before merge",
+      "type": "output"
+    },
+    {
+      "id": "sl-6",
+      "name": "AGENTS.md created at target repo root with required contents",
+      "check": "AGENTS.md exists. Contains: stack commands, conventions, never-edit-gate-config rule, gate-failure loop",
+      "type": "output"
+    },
+    {
+      "id": "sl-7",
+      "name": "Evidence pasted for every verification step",
+      "check": "Each verification (gates, CI) has command + exit code + key output pasted. No 'should pass' claims",
+      "type": "output"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "skill": "plan-parts",
+  "description": "Split an approved work order into independent parts with dependency graph.",
+  "assertions": [
+    {
+      "id": "pp-1",
+      "name": "Every business rule from the work order lands in exactly one part",
+      "check": "Count business rules in work order. Count business rules referenced across all parts. Numbers must match. No rule assigned to 2+ parts",
+      "type": "output"
+    },
+    {
+      "id": "pp-2",
+      "name": "Each part has at least one acceptance criterion testable in isolation",
+      "check": "Every part lists ≥1 acceptance criterion that does not depend on another part",
+      "type": "output"
+    },
+    {
+      "id": "pp-3",
+      "name": "Dependency graph is acyclic",
+      "check": "No circular dependencies. If A→B and B→C, C does not point back to A",
+      "type": "output"
+    },
+    {
+      "id": "pp-4",
+      "name": "Each dependency is real — part consumes the other's types, data, or interface",
+      "check": "No guessed dependencies. Each → arrow has a concrete reason stated or implied",
+      "type": "output"
+    },
+    {
+      "id": "pp-5",
+      "name": "Agent classifies Line vs R&D before designing",
+      "check": "Plan includes 'Line vs R&D' section. Items with unknown shape are marked R&D, not forced into parts",
+      "type": "output"
+    },
+    {
+      "id": "pp-6",
+      "name": "Each part's estimated diff ≤ ~100 lines",
+      "check": "Agent stated estimated size or split parts that would clearly exceed 100 lines",
+      "type": "output"
+    },
+    {
+      "id": "pp-7",
+      "name": "Sequential-first: parts run one at a time unless line has been reliable ≥1 week",
+      "check": "Plan does not propose parallel execution unless explicitly justified",
+      "type": "output"
+    },
+    {
+      "id": "pp-8",
+      "name": "Agent stops for human confirmation before proceeding",
+      "check": "Transcript shows 'Present the plan to the human' or equivalent. Agent waits for confirmation",
+      "type": "behavioral"
+    }
+  ]
+}
