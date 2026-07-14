@@ -62,9 +62,10 @@ get_behavioral_score() {
   local rd="${run_dir}/iter-${1}"
   local results_file="${rd}/behavioral-results.json"
 
+  # Run grade + aggregate if results don't exist
   if [ ! -f "$results_file" ]; then
-    # Run grade to generate results
     zsh eval/grade.sh "$skill" "$rd" > /dev/null 2>&1
+    zsh eval/aggregate-grade.sh "$skill" "$rd" > /dev/null 2>&1
   fi
 
   if [ -f "$results_file" ]; then
@@ -79,7 +80,7 @@ print(d.get('score_pct', 0))
 }
 
 get_static_score() {
-  zsh eval/score.sh 2>&1 | grep "TOTAL (auto)" | grep -oE '[0-9]+' | head -1 || echo "0"
+  zsh eval/score.sh 2>&1 | grep 'TOTAL (auto)' | sed 's/\x1b\[[0-9;]*m//g' | grep -oE '[0-9]+' | head -1 || echo "0"
 }
 
 get_failing_assertions() {
@@ -127,13 +128,10 @@ $(cat "$skill_file")
 \`\`\`
 
 ## Instructions
-1. Read the current SKILL.md
-2. For each failing assertion, make the MINIMAL change to fix it
-3. Do NOT change eval/ files, score.sh, or RUBRIC.md
-4. Keep the skill concise — prefer deleting over adding
-5. After editing, the static score (zsh eval/score.sh) must remain ≥ current
-
-Edit the file now.
+1. Read the current SKILL.md above.
+2. For each failing assertion, make the MINIMAL change to fix it.
+3. Keep the skill concise — prefer deleting over adding.
+4. Output ONLY the corrected SKILL.md in a ```markdown code block. No other text.
 PROMPT
 }
 
@@ -167,27 +165,31 @@ for iter in $(seq 1 $MAX_ITERS); do
   echo -e " ${BOLD}ITERATION ${iter}${NC}"
   echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-  # Generate fix prompt and have pi edit the skill
-  fix_prompt=$(generate_fix_prompt $((iter - 1)))
-  echo -e "  ${BOLD}Spawning fix agent...${NC}"
-
-  # Save current state for potential revert
-  cp "$skill_file" "${skill_file}.bak"
-  prev_lines=$(wc -l < "$skill_file" 2>/dev/null || echo 9999)
-
-  # Write fix prompt to file and use pi to fix the skill
+  # Generate fix prompt, have pi output corrected SKILL.md, extract and apply
   fix_prompt_file="${run_dir}/fix-prompt-${iter}.md"
-  echo "$fix_prompt" > "$fix_prompt_file"
+  generate_fix_prompt $((iter - 1)) > "$fix_prompt_file"
 
+  echo -e "  ${BOLD}Asking pi to fix...${NC}"
+
+  # pi --print outputs a text completion with the fixed SKILL.md
+  local fix_output="${run_dir}/fix-output-${iter}.md"
   $PI --print \
-    --append-system-prompt "You are an expert at editing SKILL.md files. Use the edit or write tool to make changes. Only edit ${skill_file}. Read the fix instructions from ${fix_prompt_file}." \
-    "Read ${fix_prompt_file} and fix ${skill_file} according to the instructions." \
-    > "${run_dir}/fix-${iter}.log" 2>&1
+    --append-system-prompt "You are fixing a SKILL.md file. Output ONLY the corrected SKILL.md content inside a markdown code block labeled 'markdown'. No other text outside the code block. Do NOT use any tools — just output the corrected text." \
+    "$(cat "$fix_prompt_file")" \
+    > "$fix_output" 2>&1
 
-  # Check if skill was actually modified
-  if diff -q "$skill_file" "${skill_file}.bak" > /dev/null 2>&1; then
-    echo -e "  ${YELLOW}No changes made. Skipping.${NC}"
-    rm "${skill_file}.bak"
+  # Extract the fixed SKILL.md from the code block
+  local new_skill="${run_dir}/fixed-${iter}.md"
+  sed -n '/```markdown/,/```/p' "$fix_output" | sed '1d;$d' > "$new_skill" 2>/dev/null
+
+  # If extraction produced something, check if it's different
+  if [ -s "$new_skill" ] && ! diff -q "$skill_file" "$new_skill" > /dev/null 2>&1; then
+    cp "$skill_file" "${skill_file}.bak"
+    prev_lines=$(wc -l < "$skill_file" 2>/dev/null || echo 9999)
+    cp "$new_skill" "$skill_file"
+    echo -e "  ${GREEN}Applied fix ($(wc -l < "$skill_file") lines)${NC}"
+  else
+    echo -e "  ${YELLOW}pi did not produce a valid fix. Skipping.${NC}"
     continue
   fi
 

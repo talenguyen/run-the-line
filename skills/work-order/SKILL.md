@@ -10,7 +10,7 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 
 ## Procedure
 
-1. **State the ask** in 1–2 sentences. Send it back to the human; get confirmation before continuing.
+1. **State the ask** in 1–2 sentences. Send it back to the human. Do not continue until the human replies with explicit confirmation. A correction alone is not confirmation — restate with the correction applied and ask again.
 2. **Declare goals and non-goals.** What this feature does and does not do. Non-goals prevent scope creep.
 3. **Write business rules.** One testable, observable behavior per line. No implementation details.
 4. **Write acceptance criteria.** At least 3 checkboxes. Each maps to a business rule. A stranger must be able to verify each box.
