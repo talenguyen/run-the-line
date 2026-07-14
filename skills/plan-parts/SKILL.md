@@ -69,6 +69,14 @@ Start: {A}. After A merges: {B}.
 
 Run parts one at a time, even when the graph permits parallel work. Only fan out when the single-agent line has been reliable for at least a week without a defect escape.
 
+## Done when
+
+- Every business rule from the work order maps to exactly one part. Show the mapping.
+- Each part has at least one acceptance criterion testable in isolation. Count them.
+- The dependency graph has no cycles. Paste the mermaid or text diagram.
+- Line vs R&D classification is recorded for every item.
+- Human has confirmed the plan. Paste their confirmation.
+
 ## Stop for confirmation
 
 Present the plan to the human. After confirmation, proceed to `skills/make-tasks/SKILL.md`.
