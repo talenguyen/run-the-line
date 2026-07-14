@@ -45,6 +45,14 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 - <...>
 ```
 
+## Done when
+
+- Human has confirmed the ask is correct. Paste their confirmation.
+- Every business rule has a matching acceptance criterion. Count them and show they match.
+- Edge cases cover concurrency, boundary conditions, and missing inputs.
+- Off-limits are concrete enough to review against.
+- Human has approved the work order. Paste their approval.
+
 ## Stop for approval — work order
 
 Present the work order and stop. Do not continue:
