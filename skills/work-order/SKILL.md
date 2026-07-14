@@ -3,6 +3,11 @@ name: work-order
 description: Turn a vague ask into a verifiable work order with business rules, acceptance criteria, edge cases, and off-limits. Stop for human approval before any design or code. Use at the start of every feature or change.
 ---
 
+## Guardrails
+
+- Keep the work order shorter than the code would be. It defines what correct looks like, not how to build it.
+- Every business rule must have a matching acceptance criterion. Every edge case must be a planned test or a noted inspection check.
+
 ## Procedure
 
 1. **State the ask** in 1–2 sentences. Send it back to the human; get confirmation before continuing.
@@ -60,8 +65,3 @@ Present the work order and stop. Do not continue:
 > "N rules, M acceptance criteria, P edge cases. Approve, or what should change?"
 
 After approval, proceed to `skills/plan-parts/SKILL.md`.
-
-## Guardrails
-
-- Keep the work order shorter than the code would be. It defines what correct looks like, not how to build it.
-- Every business rule must have a matching acceptance criterion. Every edge case must be a planned test or a noted inspection check.
