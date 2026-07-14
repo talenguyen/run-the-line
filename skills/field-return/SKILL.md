@@ -37,3 +37,11 @@ Append to `docs/field-returns.md`:
 - Upstream check: <file/line or rule description>
 - Fix: <commit hash or PR link>
 ```
+
+## Done when
+
+- Impact is stabilized. Paste the rollback or mitigation command and its output.
+- The escape is classified to the correct station. Show the classification decision.
+- An upstream check exists and fails against the pre-fix code. Paste the failure output.
+- The fix is routed through the normal line and merged. Show the merge commit.
+- The escape is logged in `docs/field-returns.md`. Show the appended entry.
