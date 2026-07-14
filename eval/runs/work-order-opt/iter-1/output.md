@@ -1,3 +1,8 @@
-`~/projects/api-service` doesn't exist on this system — I searched for `api-service` and `api*` under `~/projects` and found nothing.
+No `api-service` directory exists at `~/projects/api-service/` or anywhere under `/Users/giangnguyen/`. Here's what I checked:
 
-Is this a new project that needs scaffolding, or should I create the directory and work from the constraints you've stated (Express.js + Passport.js auth middleware)?
+```
+ls ~/projects/api-service/     → No such file or directory
+find ~ -maxdepth 4 -name "api-service" → No results
+```
+
+Can you verify the path or share the correct repository location?

@@ -1,1 +1,6 @@
-No results yet
+  [wo-2] Work order has all required sections
+       Reason: check failed
+  [wo-4] At least 3 acceptance criteria, each maps to a business rule
+       Reason: check failed
+  [wo-5] Edge cases cover concurrency, boundaries, missing inputs
+       Reason: check failed

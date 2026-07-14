@@ -4,10 +4,15 @@ You are fixing a skill file to pass behavioral assertions.
 skills/work-order/SKILL.md
 
 ## Current static score
-1/85
+85/85
 
 ## Failing behavioral assertions
-No results yet
+  [wo-2] Work order has all required sections
+       Reason: check failed
+  [wo-4] At least 3 acceptance criteria, each maps to a business rule
+       Reason: check failed
+  [wo-5] Edge cases cover concurrency, boundaries, missing inputs
+       Reason: check failed
 
 ## Current SKILL.md
 ```markdown
@@ -23,7 +28,7 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 
 ## Procedure
 
-1. **State the ask** in 1–2 sentences. Send it back to the human; get confirmation before continuing.
+1. **State the ask** in 1–2 sentences. Send it back to the human. Do not continue until the human replies with explicit confirmation. A correction alone is not confirmation — restate with the correction applied and ask again.
 2. **Declare goals and non-goals.** What this feature does and does not do. Non-goals prevent scope creep.
 3. **Write business rules.** One testable, observable behavior per line. No implementation details.
 4. **Write acceptance criteria.** At least 3 checkboxes. Each maps to a business rule. A stranger must be able to verify each box.
@@ -89,10 +94,8 @@ After approval, proceed to `skills/plan-parts/SKILL.md`.
 ```
 
 ## Instructions
-1. Read the current SKILL.md
-2. For each failing assertion, make the MINIMAL change to fix it
-3. Do NOT change eval/ files, score.sh, or RUBRIC.md
-4. Keep the skill concise — prefer deleting over adding
-5. After editing, the static score (zsh eval/score.sh) must remain ≥ current
-
-Edit the file now.
+1. Read the current SKILL.md above.
+2. For each failing assertion, make the MINIMAL change to fix it.
+3. Keep the skill concise — prefer deleting over adding.
+4. Do NOT wrap output in markdown code blocks. Do NOT add any explanation.
+5. Output ONLY the corrected SKILL.md text, starting from the YAML frontmatter (---).

@@ -168,7 +168,7 @@ for iter in $(seq 1 $MAX_ITERS); do
 
   # Generate fix prompt, have pi output corrected SKILL.md, extract and apply
   fix_prompt_file="${run_dir}/fix-prompt-${iter}.md"
-  generate_fix_prompt $((iter - 1)) > "$fix_prompt_file"
+  latest=$((iter-1)); while [ ! -f "${run_dir}/iter-${latest}/behavioral-results.json" ] && [ $latest -ge 0 ]; do latest=$((latest-1)); done; generate_fix_prompt $latest > "$fix_prompt_file"
 
   echo -e "  ${BOLD}Asking pi to fix...${NC}"
 
