@@ -15,7 +15,7 @@ After one task completes, proceed to the next ready task without pausing to ask 
 
 ## 1. Confirm readiness
 
-Read the task artifact. Verify `status: todo` and every `depends_on` is `done`. If not, report which dependencies are missing and stop.
+Read the task file. Verify `status: todo` and every `depends_on` is `done`. If not, report which dependencies are missing and stop.
 
 ## 2. Read context
 
