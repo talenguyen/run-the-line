@@ -1,7 +1,16 @@
 ---
 name: plan-parts
-description: Split an approved work order into independently-testable parts, each with its own acceptance criteria, and draw the acyclic dependency graph. Use after Gate 1 when the work order is approved.
+description: Split an approved work order into independently-testable parts, each with its own acceptance criteria, and draw the acyclic dependency graph. Use after the work order is approved.
 ---
+
+## Line or R&D? — decide first
+
+Before designing, classify the feature:
+
+- **Line part (well-defined):** the shape is clear, inputs/outputs are known. Proceed below to split into parts.
+- **Exploratory (unknown shape):** you cannot predict what the solution looks like. Do NOT force it through spec→plan→tasks. Work it turn-by-turn with the human (conductor mode — ask one question, try one small experiment, report back). Once the shape is known, write it up as a spec section and then put it on the line.
+
+Record which items are Line vs R&D in the plan under "Line vs R&D."
 
 ## Procedure
 
@@ -24,6 +33,10 @@ description: Split an approved work order into independently-testable parts, eac
 
 ```markdown
 # Implementation Plan: <feature>
+
+## Line vs R&D
+- Line: <parts that go through spec→plan→tasks>
+- R&D: <items to work conductor-mode, then write spec>
 
 ## Parts
 

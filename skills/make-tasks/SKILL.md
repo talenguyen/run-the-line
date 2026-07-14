@@ -1,6 +1,6 @@
 ---
 name: make-tasks
-description: Create one task artifact per part (GitHub issue or docs/tasks/*.md file) with work order, dependencies, and status. Stop for human approval (Gate 2). Use after the implementation plan is confirmed.
+description: Create one task artifact per part (GitHub issue or docs/tasks/*.md file) with work order, dependencies, and status. Stop for human approval before any implementation. Use after the implementation plan is confirmed.
 ---
 
 ## Determine mode
@@ -51,15 +51,22 @@ branch: feat/<slug>
 
 ## Verify dependencies
 
-Before presenting:
-- [ ] Every `depends_on` id references an existing task.
-- [ ] The dependency graph matches the plan and has no cycles.
+Before presenting, run these checks:
+
+- [ ] **Acyclicity:** The dependency graph has no cycles.
+- [ ] **Every dep exists:** Every `depends_on` id references an existing task.
+- [ ] **No over-declared deps:** Remove any dependency the task does not actually consume. Over-declaring kills parallelism for no reason.
+- [ ] **Dep coverage — symbol-level:** Identify every symbol, module, type, or function the task's implementation will call. Each must be produced by a task listed in `depends_on`. A symbol with no producer = missing dependency (bug). A dependency that supplies nothing the task uses = over-declared (remove it).
 - [ ] Parts with empty `depends_on` start at `status: todo`.
 
-## Gate 2 — stop for approval
+## Reject-first
 
-Present the task list and stop:
+Find one missing case before presenting. It can be a missing task, a missing edge case, a missing acceptance criterion, or an unstated dependency. Add it to the task list. If you cannot find anything wrong after an honest search, note "Reject-first: no new case found" and present.
 
-> "Created N tasks. Ready: {list}. Blocked: {list}. Approve?"
+## Stop for approval — task list
+
+Present the task list, the dependency graph, and the reject-first finding. Stop:
+
+> "Created N tasks. Ready: {list}. Blocked: {list}. Reject-first added: {case}. Approve?"
 
 After approval, proceed to `skills/project-loop/SKILL.md`.

@@ -1,6 +1,6 @@
 ---
 name: project-loop
-description: Drive all tasks to done. Compute the ready set, pick the next task by dependency order, delegate to run-task then inspect, update status on merge, repeat. Use after Gate 2 when all tasks are created.
+description: Drive all tasks to done. Compute the ready set, pick the next task by dependency order, delegate to run-task then inspect, update status on merge, repeat. Use after the task list is approved.
 ---
 
 ## 1. Sync stale statuses

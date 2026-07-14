@@ -20,7 +20,7 @@ Start at `skills/setup-line/SKILL.md`. Each skill chains to the next.
 1. **Tests first.** Write a failing test before implementation.
 2. **Never bypass hooks.** No `--no-verify`. Fix the code, not the config.
 3. **Never edit gate config or delete/weaken a test to pass.** If a config change is needed, stop, propose it separately with a reason, and wait for approval.
-4. **Stop for human approval at two gates:** after drafting the work order (Gate 1), and after producing the TDD plan but before implementation (Gate 2).
+4. **Stop for human approval at two checkpoints:** after drafting the work order, and after creating the task list. Do not proceed past either until the human approves.
 5. **Isolate before unattended runs.** Throwaway branch, no prod credentials, cost ceiling. Run `skills/setup-line/SKILL.md` to verify.
 6. **Read code before editing.**
 7. **Show evidence.** Paste command output. Don't claim a check passed without showing it.

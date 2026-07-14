@@ -1,6 +1,6 @@
 ---
 name: work-order
-description: Turn a vague ask into a verifiable work order with business rules, acceptance criteria, edge cases, and off-limits. Stop for human approval (Gate 1) before any design or code. Use at the start of every feature or change.
+description: Turn a vague ask into a verifiable work order with business rules, acceptance criteria, edge cases, and off-limits. Stop for human approval before any design or code. Use at the start of every feature or change.
 ---
 
 ## Procedure
@@ -45,7 +45,7 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 - <...>
 ```
 
-## Gate 1 — stop for approval
+## Stop for approval — work order
 
 Present the work order and stop. Do not continue:
 

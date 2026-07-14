@@ -2,7 +2,7 @@
 
 # Run the Line
 
-**Agent Skills for a structured AI coding pipeline.** Take a vague feature ask → verifiable work order → TDD plan → implementation with gates → review → merge. Six stations, two human approval gates, zero bypassed hooks.
+**Agent Skills for a structured AI coding pipeline.** Take a vague feature ask → verifiable work order → TDD plan → implementation with gates → review → merge. Six stations, two human approval stops, zero bypassed hooks.
 
 These skills follow the [Agent Skills standard](https://agentskills.io) — each is a self-contained folder with a `SKILL.md` file containing YAML frontmatter and actionable instructions.
 
@@ -31,15 +31,15 @@ Installs skills into `.agents/skills/run-the-line/` — all skill directories, `
 | # | Skill | What it does |
 |---|-------|-------------|
 | 1 | `setup-line` | Set up isolation, install pre-commit gates (format, lint, type-check, secrets), write agent rules. Run once per repo. |
-| 2 | `work-order` | Turn a vague ask into a verifiable work order with business rules, acceptance criteria, edge cases, off-limits. **Gate 1** — human approves before any code. |
+| 2 | `work-order` | Turn a vague ask into a verifiable work order with business rules, acceptance criteria, edge cases, off-limits. **Stop for approval** — human approves before any code. |
 | 3 | `plan-parts` | Split the work order into independently-testable parts, draw the acyclic dependency graph. |
-| 4 | `make-tasks` | Create one task artifact per part (GitHub issue or local `docs/tasks/*.md`). **Gate 2** — human approves the task list. |
+| 4 | `make-tasks` | Create one task artifact per part (GitHub issue or local `docs/tasks/*.md`). **Stop for approval** — human approves the task list. |
 | 5 | `run-task` | One task, TDD: write failing test → implement → gates green → commit. Human rejects the plan once before code. |
 | 5 | `project-loop` | Loop: pick ready task → `run-task` → `inspect` → merge → repeat until ready set is empty. |
 | 5 | `inspect` | Review a task diff against its work order. Check acceptance criteria, judgment calls, diff shape, AI-specific issues. Merge. |
 | 6 | `field-return` | Defect escaped to production/review. Classify which station should have caught it, add an upstream check that fails against the pre-fix code. Log every escape. |
 
-Steps 5–7 (run-task, project-loop, inspect) form a loop. `project-loop` is the dispatcher — load it after Gate 2.
+Steps 5–7 (run-task, project-loop, inspect) form a loop. `project-loop` is the dispatcher — load it after the task list is approved.
 
 ## Cheat sheet
 
@@ -50,15 +50,15 @@ Vague ask ──▶  1. setup-line   │  Once per    │
                                └──────────────┘
                                        │
                                ┌───────▼──────┐
-               2. work-order   │  Gate 1      │
-               (WHAT to build) │  ← human ✅  │
+               2. work-order   │  Stop for      │
+               (WHAT to build) │  approval ✅   │
                                └───────┬──────┘
                                        │
                                ┌───────▼──────┐
                3. plan-parts   │  HOW to      │
                4. make-tasks   │  split       │
-                               │  Gate 2      │
-                               │  ← human ✅  │
+                               │  Stop for     │
+                               │  approval ✅  │
                                └───────┬──────┘
                                        │
                            ┌───────────▼───────────┐
@@ -79,7 +79,7 @@ Vague ask ──▶  1. setup-line   │  Once per    │
 1. **Tests first.** Write a failing test before implementation.
 2. **Never bypass hooks.** No `--no-verify`. Fix the code, not the config.
 3. **Never edit gate config or delete/weaken a test to pass.** If a config change is needed, stop, propose separately, wait for approval.
-4. **Stop for human approval at two gates.**
+4. **Stop for human approval at two checkpoints:** after the work order, and after the task list.
 5. **Isolate before unattended runs.** Throwaway branch, no prod credentials, cost ceiling.
 6. **Read code before editing.**
 7. **Show evidence.** Paste command output. Don't claim a check passed without showing it.
