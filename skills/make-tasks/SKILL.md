@@ -63,6 +63,16 @@ Run these checks before presenting:
 
 Check for one missing case before presenting. It can be a missing task, a missing edge case, a missing acceptance criterion, or an unstated dependency. Add it to the task list. If you cannot find anything wrong after an honest search, note "Reject-first: no new case found" and present.
 
+## Done when
+
+- Create one task per part. List all task files or issue numbers.
+- Verify the dependency graph has no cycles. Run the check and paste the output.
+- Confirm every `depends_on` id references an existing task.
+- Remove any over-declared dependency the task does not consume.
+- Verify dep coverage at symbol level for each task. Show the mapping.
+- Find and add one missing case via reject-first. State what was added.
+- Stop for human approval. Paste their approval.
+
 ## Stop for approval — task list
 
 Present the task list, the dependency graph, and the reject-first finding. Stop:
