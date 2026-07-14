@@ -11,11 +11,13 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 ## Procedure
 
 1. **State the ask** in 1–2 sentences. Send it back to the human; get confirmation before continuing.
-2. **Write business rules.** One testable, observable behavior per line. No implementation details.
-3. **Write acceptance criteria.** At least 3 checkboxes. Each maps to a business rule. A stranger must be able to verify each box.
-4. **List edge cases.** Include concurrency, boundary conditions, missing inputs, clock skew.
-5. **Declare off-limits.** State what the agent must not touch: existing auth, new dependencies, multi-node coordination. Make each off-limit concrete enough to review against.
-6. **State assumptions.** For anything not clarified, write a labeled, low-risk assumption and move on. Do not ask the human about it.
+2. **Declare goals and non-goals.** What this feature does and does not do. Non-goals prevent scope creep.
+3. **Write business rules.** One testable, observable behavior per line. No implementation details.
+4. **Write acceptance criteria.** At least 3 checkboxes. Each maps to a business rule. A stranger must be able to verify each box.
+5. **List edge cases.** Include concurrency, boundary conditions, missing inputs, clock skew.
+6. **Declare off-limits.** State what the agent must not touch: existing auth, new dependencies, multi-node coordination. Make each off-limit concrete enough to review against.
+7. **State assumptions.** For anything not clarified, write a labeled, low-risk assumption and move on. Do not ask the human about it.
+8. **Self-review.** Before presenting, re-read the work order and ask: "What would make this correct-looking but wrong?" Fix what you find.
 
 ## Elicitation rules
 
@@ -31,6 +33,11 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 
 ## Context
 <1–2 sentences>
+
+## Goals / Non-goals
+- Goal: <what this feature does>
+- Non-goal: <what this feature explicitly does NOT do>
+- ...
 
 ## Business rules
 1. <testable rule — observable behavior>
@@ -53,6 +60,7 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 ## Done when
 
 - Human has confirmed the ask is correct. Paste their confirmation.
+- Goals and non-goals are stated. Non-goals prevent scope creep.
 - Every business rule has a matching acceptance criterion. Count them and show they match.
 - Edge cases cover concurrency, boundary conditions, and missing inputs.
 - Off-limits are concrete enough to review against.
