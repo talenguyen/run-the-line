@@ -72,7 +72,7 @@ get_behavioral_score() {
     python3 -c "
 import json
 d = json.load(open('$results_file'))
-print(d.get('score_pct', 0))
+print(d.get('auto_score_pct', 0))
 " 2>/dev/null || echo "0"
   else
     echo "0"
@@ -131,7 +131,8 @@ $(cat "$skill_file")
 1. Read the current SKILL.md above.
 2. For each failing assertion, make the MINIMAL change to fix it.
 3. Keep the skill concise — prefer deleting over adding.
-4. Output ONLY the corrected SKILL.md in a ```markdown code block. No other text.
+4. Do NOT wrap output in markdown code blocks. Do NOT add any explanation.
+5. Output ONLY the corrected SKILL.md text, starting from the YAML frontmatter (---).
 PROMPT
 }
 
@@ -174,13 +175,22 @@ for iter in $(seq 1 $MAX_ITERS); do
   # pi --print outputs a text completion with the fixed SKILL.md
   local fix_output="${run_dir}/fix-output-${iter}.md"
   $PI --print \
-    --append-system-prompt "You are fixing a SKILL.md file. Output ONLY the corrected SKILL.md content inside a markdown code block labeled 'markdown'. No other text outside the code block. Do NOT use any tools — just output the corrected text." \
+    --append-system-prompt "You are fixing a SKILL.md file. Output ONLY the corrected SKILL.md text starting with ---. No markdown code blocks, no explanations, just the raw SKILL.md content." \
     "$(cat "$fix_prompt_file")" \
     > "$fix_output" 2>&1
 
-  # Extract the fixed SKILL.md from the code block
+  # Extract the fixed SKILL.md — find from YAML frontmatter start (---) to end
   local new_skill="${run_dir}/fixed-${iter}.md"
-  sed -n '/```markdown/,/```/p' "$fix_output" | sed '1d;$d' > "$new_skill" 2>/dev/null
+  # Find the first --- line and take everything from there
+  awk '/^---$/{found=1} found{print}' "$fix_output" > "$new_skill" 2>/dev/null
+
+  # If extraction empty, use the raw output as fallback (strip any non-SKILL.md prefix)
+  if [ ! -s "$new_skill" ]; then
+    # Check if output itself looks like SKILL.md (starts with ---)
+    if head -1 "$fix_output" | grep -q '^---$'; then
+      cp "$fix_output" "$new_skill"
+    fi
+  fi
 
   # If extraction produced something, check if it's different
   if [ -s "$new_skill" ] && ! diff -q "$skill_file" "$new_skill" > /dev/null 2>&1; then
