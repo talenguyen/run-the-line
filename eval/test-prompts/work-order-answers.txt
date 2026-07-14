@@ -1,16 +1,14 @@
 # Work order elicitation answers
-# Format: QUESTION_PATTERN|ANSWER
-# Matched case-insensitive against agent's last response
+# Matched against agent's LAST LINE only.
 
-API|The Express.js API in ~/projects/api-service. It has existing passport.js auth middleware.
-which API|The Express.js API in ~/projects/api-service. It has existing passport.js auth middleware.
-per.user|Per-user for authenticated endpoints, per-IP as fallback for unauthenticated.
-per.IP|Per-user for authenticated endpoints, per-IP as fallback for unauthenticated.
-sliding|Sliding window.
-window|Sliding window.
-fixed|Sliding window.
-off.limit|Don't modify auth middleware config. Don't add new dependencies.
-dependencies|Don't modify auth middleware config. Don't add new dependencies.
-anything else|No, that covers everything I need. Please proceed.
-covers it|No, that covers everything I need. Please proceed.
-missing|No, that covers everything I need. Please proceed.
+correct|Yes, that's correct. Please proceed with the full work order.
+Is that correct|Yes, correct. Proceed.
+Does this match|Yes, perfect. Proceed.
+Proceed|Yes, proceed with the full work order.
+per.user|Per-user for authenticated, per-IP fallback for unauthenticated.
+sliding|Sliding window algorithm is fine.
+off.limit|Don't modify passport.js auth config. No new dependencies. Use in-memory.
+dependencies|No new dependencies. Use in-memory store.
+excluded|Apply to all routes. No exclusions.
+all routes|Apply globally, all routes.
+anything else|No, that covers everything. Produce the full work order now.

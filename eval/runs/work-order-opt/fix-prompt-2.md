@@ -79,9 +79,10 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 
 - Human has confirmed the ask is correct. Paste their confirmation.
 - Goals and non-goals are stated. Non-goals prevent scope creep.
-- Every business rule has a matching acceptance criterion. Count them and show they match.
-- Edge cases cover concurrency, boundary conditions, and missing inputs.
+- At least 3 acceptance criteria. Each maps to a specific business rule. Every business rule has a matching acceptance criterion. Count them and show they match.
+- Edge cases cover concurrency, boundaries, and missing inputs.
 - Off-limits are concrete enough to review against.
+- Assumptions are labeled and low-risk.
 - Human has approved the work order. Paste their approval.
 
 ## Stop for approval — work order

@@ -1,10 +1,5 @@
-The `~/projects/api-service` directory doesn't exist. Here's what's in `~/projects/`:
+Here's what I'll build:
 
-- audioflow
-- clickup-to-sheets
-- flutter
-- newpipe-custom
-- stakeholder-request-bot
-- youtube-player-sdk
+> Rate-limiting middleware (in-memory sliding window). Authenticated requests are keyed by `req.user.id` from passport.js; unauthenticated fall back to `req.ip`. Window: 100 requests per rolling 60 seconds. Exceeded → HTTP 429 with a JSON body and a `Retry-After` header. Applied after passport.js in the Express middleware stack. No new dependencies, no changes to auth config.
 
-None of these look like an Express.js API service. Could you confirm the correct path to the API you want rate limiting added to?
+**One clarification before I draft:** Should the middleware apply to *all* routes, or should any endpoints be excluded (health checks, metrics, etc.)?

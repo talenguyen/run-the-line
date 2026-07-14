@@ -1,7 +1,0 @@
-Score remains **85/85** — no regression. Here's a summary of the three changes applied to `skills/work-order/SKILL.md`:
-
-| Location | Change | Addresses |
-|----------|--------|-----------|
-| **Guardrails** (new bullet) | "No implementation details anywhere. No function names, class names, interface names, data structures, schemas, or API calls." | **wo-10** — prevents leaking `CounterStore`, `RequestStore`, `recordRequest`, `countWindow` into the work order |
-| **Step 1** (appended) | "Do not ask questions during confirmation. If anything is unclear, make an assumption later." | **wo-9** — prevents asking "Where is the API codebase?" during confirmation instead of making low-risk assumptions |
-| **Step 7** (modified) | Changed "assumption" → "behavioral assumption" and added "No implementation details — no function signatures, interface names, or data structures." | **wo-10** — reinforces no-implementation-details at the assumptions step |

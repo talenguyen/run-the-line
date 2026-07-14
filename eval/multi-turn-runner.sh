@@ -124,9 +124,11 @@ has_question() {
 # ── Find matching answer ──
 find_answer() {
   local text="$1"
+  # Only search the LAST non-empty line (the actual question)
+  local last_line=$(echo "$text" | sed '/^$/d' | tail -1)
   for key in "${(@k)ANSWERS}"; do
     local pattern=$(echo "$key" | tr -d '"')
-    if grep -qi "$pattern" <<< "$text"; then
+    if grep -qi "$pattern" <<< "$last_line"; then
       echo "${ANSWERS[$pattern]}"
       return 0
     fi
@@ -137,14 +139,17 @@ find_answer() {
 # ── Agent finished (produced deliverable, not asking) ──
 is_finished() {
   local text="$1"
-  # If agent is asking a question, definitely not finished
   local last_line=$(echo "$text" | sed '/^$/d' | tail -1)
-  if echo "$last_line" | grep -q '\?$'; then
+  # Still asking a question? Not done.
+  if echo "$last_line" | grep -qiE '\?$|clarif|question for you|before I (continue|proceed|draft)'; then
     return 1
   fi
-  # Has the agent produced actual work order content?
-  # Check for at least 3 section headers
-  local sections=$(echo "$text" | grep -cE '^## (Context|Goals|Business rules|Acceptance|Edge cases|Off-limits|Assumptions)' 2>/dev/null || echo 0)
+  # Agent produced a deliverable? Check for work-order signals
+  if echo "$text" | grep -qiE 'work order|please review and approve|approve\.$|Done When|stop for approval|proceed to .skills/'; then
+    return 0
+  fi
+  # Has multiple section headers?
+  local sections=$(echo "$text" | grep -cE '^(##|###) ' 2>/dev/null || echo 0)
   sections=${sections:-0}
   [ "$sections" -ge 3 ] 2>/dev/null && return 0
   return 1

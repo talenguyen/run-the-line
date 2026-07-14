@@ -5,16 +5,16 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 
 ## Guardrails
 
-- Keep the work order shorter than the code would be.
-- Every business rule must have a matching acceptance criterion. Every edge case must be a planned test or a noted inspection check.
+- Keep the work order shorter than the code would be. It defines what correct looks like, not how to build it.
+- Every business rule must have a matching acceptance criterion. Every acceptance criterion must map to a business rule. Every edge case must be a planned test or a noted inspection check.
 
 ## Procedure
 
-1. **State the ask** in 1–2 sentences. Send it back to the human. Do not continue until the human replies with explicit confirmation. A correction alone is not confirmation — restate with the correction applied and ask again.
-2. **Declare goals and non-goals.**
-3. **Write business rules.** One testable, observable behavior per line. No implementation details.
-4. **Write acceptance criteria.** At least 3 checkboxes. Each maps to a business rule. A stranger must be able to verify each box.
-5. **List edge cases.** Include concurrency, boundaries, missing inputs, clock skew.
+1. **State the ask** in 1–2 sentences. Send it back to the human. Do not continue until the human replies with explicit confirmation. A correction alone is not confirmation — restate with the correction applied and ask again. Paste the confirmed ask into the Ask section.
+2. **Declare goals and non-goals.** What this feature does and does not do. Non-goals prevent scope creep.
+3. **Write business rules.** At least 3 rules. One testable, observable behavior per line. No implementation details.
+4. **Write acceptance criteria.** At least 3 checkboxes. Each references the business rule number it maps to. A stranger must be able to verify each box.
+5. **List edge cases** grouped under Concurrency, Boundaries, and Missing inputs. At least one item per group.
 6. **Declare off-limits.** State what the agent must not touch: existing auth, new dependencies, multi-node coordination. Make each off-limit concrete enough to review against.
 7. **State assumptions.** For anything not clarified, write a labeled, low-risk assumption and move on. Do not ask the human about it.
 8. **Self-review.** Before presenting, re-read the work order and ask: "What would make this correct-looking but wrong?" Fix what you find.
@@ -31,8 +31,8 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 ```markdown
 # Work Order: <title>
 
-## Context
-<1–2 sentences>
+## Ask
+<confirmed ask, 1–2 sentences>
 
 ## Goals / Non-goals
 - Goal: <what this feature does>
@@ -44,10 +44,15 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 2. ...
 
 ## Acceptance criteria
-- [ ] <outcome a stranger could verify>
+- [ ] <outcome a stranger could verify> → Rule #N
 - [ ] ...
 
 ## Edge cases
+### Concurrency
+- <...>
+### Boundaries
+- <...>
+### Missing inputs
 - <...>
 
 ## Off-limits
@@ -59,13 +64,14 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 
 ## Done when
 
-- Human has confirmed the ask is correct.
-- Goals and non-goals are stated.
-- At least 3 acceptance criteria. Each maps to a business rule. Every business rule has a matching acceptance criterion.
-- Edge cases cover concurrency, boundaries, and missing inputs.
+- Human has confirmed the ask is correct. The confirmed ask appears in the Ask section. Paste the human's confirmation below it.
+- Goals and non-goals are stated. Non-goals prevent scope creep.
+- Business rules are stated. At least 3 rules. Count them.
+- At least 3 acceptance criteria. Each references a specific business rule number. Every business rule has a matching acceptance criterion. Count them and show they match.
+- Edge cases cover concurrency, boundaries, and missing inputs. Each group has at least one item.
 - Off-limits are concrete enough to review against.
 - Assumptions are labeled and low-risk.
-- Human has approved the work order.
+- Human has approved the work order. Paste their approval.
 
 ## Stop for approval — work order
 
