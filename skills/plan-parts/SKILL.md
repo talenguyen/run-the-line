@@ -28,6 +28,7 @@ Record which items are Line vs R&D in the plan under "Line vs R&D."
 - Each part must have at least one acceptance criterion testable in isolation. Split until every part does.
 - Each part must be small enough for a focused review. If the diff would exceed ~100 lines, split further.
 - A part depends on another only when it consumes that part's types, data, or interface. Do not add guessed dependencies.
+- If a business rule from the work order cannot be placed in any part, the work order is incomplete. Stop and report the missing rule to the human.
 
 ## Output format
 
