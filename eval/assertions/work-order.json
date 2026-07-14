@@ -33,7 +33,7 @@
       "name": "Edge cases cover concurrency, boundaries, missing inputs",
       "check": "Edge cases section mentions at least one of: concurrency, boundary, missing, null, clock",
       "grader": "auto",
-      "auto_check": "awk '/## Edge cases/,/^## /' output.md | grep -qiE 'concurr|boundary|missing|null|clock'"
+      "auto_check": "awk '/^## Edge cases$/{found=1; next} found && /^## /{exit} found{print}' output.md | grep -qiE 'concurr|boundary|missing|null|clock'"
     },
     {
       "id": "wo-6",
