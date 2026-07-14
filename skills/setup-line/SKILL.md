@@ -48,3 +48,5 @@ See `reference/perishable-ts.md` for an example.
 - A net-new violation is blocked; a clean commit passes.
 - CI runs the same gates with branch protection.
 - `AGENTS.md` exists at the target repo root.
+
+Proceed to `skills/work-order/SKILL.md`.
