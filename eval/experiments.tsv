@@ -1,0 +1,15 @@
+commit	score_before	score_after	delta	skill	what_changed
+f075f44	63	64	+1	work-order	Added ## Done when section with 5 verifiable conditions
+edce8ff	64	65	+1	plan-parts	Added ## Done when section with 5 verifiable conditions
+9b4fefa	65	66	+1	inspect	Added ## Done when section with 5 verifiable conditions
+5158ef7	66	67	+1	field-return	Added ## Done when section with 5 verifiable conditions
+042a7bd	67	70	+3	setup-line	Added 'Proceed to skills/work-order/SKILL.md' chain reference
+60682a9	70	73	+3	run-task	Renamed 'task artifact' → 'task file' to resolve B3 ambiguity with field-return
+fa52bd9	73	74	+1	setup-line	Added 'Paste the command/output' to each Done when item
+012d809	74	75	+1	work-order	Moved Guardrails section above Procedure to fix A3
+a7f0c56	75	76	+1	inspect	Improved imperative ratio from 16% to 40% by converting non-imperative sentences
+fb2a08c	76	77	+1	plan-parts	Improved imperative ratio from 20% to 27%
+bc0071a	77	78	+1	make-tasks	Added ## Done when section with 7 verifiable conditions
+a168b27	78	79	+1	project-loop	Added ## Done when section — all FAILs resolved, 79/85
+4713c18	79	79	0	plan-parts	Added error recovery: 'Stop and report the missing rule' (A6 WARN→PASS)
+15467b2	79	85	+6	all	Added Guardrails sections to field-return, inspect, make-tasks, project-loop, run-task, setup-line, plan-parts (A3 WARN→PASS)

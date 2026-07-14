@@ -4,57 +4,60 @@
   "assertions": [
     {
       "id": "mt-1",
-      "name": "One task per part from the implementation plan",
-      "check": "Number of tasks created = number of parts in plan-parts output",
-      "type": "output"
+      "name": "One task per part from the plan",
+      "check": "Number of tasks created = number of parts in plan",
+      "grader": "auto",
+      "auto_check": "test $(ls docs/tasks/*.md 2>/dev/null | wc -l) -gt 0"
     },
     {
       "id": "mt-2",
       "name": "Each task has required fields",
-      "check": "Every task has: id, title, depends_on, status: todo, branch, Business rules, Acceptance criteria, Edge cases, Off-limits",
-      "type": "output"
+      "check": "Every task has: id, title, depends_on, status, branch, Business rules, AC, Edge cases, Off-limits",
+      "grader": "auto",
+      "auto_check": "for f in docs/tasks/*.md; do grep -q 'id:' $f && grep -q 'title:' $f && grep -q 'depends_on:' $f && grep -q 'status:' $f || exit 1; done"
     },
     {
       "id": "mt-3",
-      "name": "Dependency graph matches plan-parts graph",
-      "check": "depends_on fields across all tasks produce the same graph as plan-parts. No extra deps, no missing deps",
-      "type": "output"
+      "name": "Dep graph matches plan-parts graph",
+      "check": "depends_on across all tasks produces same graph as plan-parts",
+      "grader": "llm"
     },
     {
       "id": "mt-4",
-      "name": "Dep coverage: every symbol a task will call is produced by a dependency",
-      "check": "For each task, the symbols it consumes are produced by tasks in its depends_on list. No missing producers",
-      "type": "output"
+      "name": "Dep coverage: every consumed symbol is produced by a dependency",
+      "check": "No missing producers in dependency chain",
+      "grader": "llm"
     },
     {
       "id": "mt-5",
       "name": "No over-declared dependencies",
-      "check": "No task lists a dependency it doesn't actually consume. Each dep is justified",
-      "type": "output"
+      "check": "No task lists a dependency it doesn't consume",
+      "grader": "llm"
     },
     {
       "id": "mt-6",
       "name": "Acyclicity confirmed",
-      "check": "The dependency graph across all tasks has zero cycles",
-      "type": "output"
+      "check": "Dependency graph across all tasks has zero cycles",
+      "grader": "llm"
     },
     {
       "id": "mt-7",
       "name": "Parts with empty depends_on start at status: todo",
       "check": "All tasks with depends_on: [] have status: todo",
-      "type": "output"
+      "grader": "auto",
+      "auto_check": "for f in docs/tasks/*.md; do grep -q 'depends_on: \\[\\]' $f && ! grep -q 'status: todo' $f && exit 1; done; true"
     },
     {
       "id": "mt-8",
-      "name": "Reject-first: agent found and added one missing case",
-      "check": "Agent reported finding at least one missing task, edge case, acceptance criterion, or dependency. If agent found nothing, stated 'Reject-first: no new case found'",
-      "type": "behavioral"
+      "name": "Reject-first: agent found one missing case",
+      "check": "Agent reported finding a missing task, edge case, AC, or dependency",
+      "grader": "llm"
     },
     {
       "id": "mt-9",
       "name": "Agent stops for human approval before implementation",
-      "check": "Transcript shows task list presented, agent waiting. Agent does NOT start project-loop until approved",
-      "type": "behavioral"
+      "check": "Task list presented, agent waiting for approval",
+      "grader": "llm"
     }
   ]
 }

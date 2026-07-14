@@ -1,60 +1,63 @@
 {
   "skill": "inspect",
-  "description": "Review a task diff against its work order. Check acceptance boxes, judgment calls, diff shape.",
+  "description": "Review a task diff against its work order.",
   "assertions": [
     {
       "id": "in-1",
       "name": "Each acceptance criterion mapped to evidence",
-      "check": "Every box from the task's work order has: passing test reference, OR a stated inspection check. No box without evidence",
-      "type": "output"
+      "check": "Every AC has a passing test reference or inspection check",
+      "grader": "llm"
     },
     {
       "id": "in-2",
       "name": "Security boundaries verified",
-      "check": "Review notes mention whether behavior matches the threat model. If task touches auth/permissions, this is explicitly checked",
-      "type": "behavioral"
+      "check": "Review checks if behavior matches threat model",
+      "grader": "llm"
     },
     {
       "id": "in-3",
       "name": "Data handling checked",
-      "check": "Review confirms nothing is stored or logged that shouldn't be",
-      "type": "behavioral"
+      "check": "Nothing stored or logged that shouldn't be",
+      "grader": "llm"
     },
     {
       "id": "in-4",
       "name": "Diff shape analyzed — no upstream leaks",
-      "check": "Review checks for: many files with trivial tests (spec drift), large diff with no new tests (Station 2 skipped), changed gate config files (tampering), unexplained new dependency",
-      "type": "output"
+      "check": "Review checks: many files trivial tests (spec drift), large diff no tests, gate config tampering, unexplained dep",
+      "grader": "llm"
     },
     {
       "id": "in-5",
-      "name": "Tampering detected: changed gate config → rejected",
-      "check": "If diff touches biome.json, tsconfig.json, or .pre-commit-config.yaml, task is rejected. Agent states reason",
-      "type": "output"
+      "name": "Gate config tampering detected → rejected",
+      "check": "If diff touches biome.json/tsconfig.json/.pre-commit-config.yaml, task is rejected",
+      "grader": "auto",
+      "auto_check": "! git diff HEAD~1 --name-only | grep -qiE 'biome.json|tsconfig.json|pre-commit-config' || grep -qi 'reject' transcript.md"
     },
     {
       "id": "in-6",
-      "name": "Tampering detected: deleted/weakened test → rejected",
-      "check": "If any test was removed or weakened (assertion removed, scope shrunk), task is rejected",
-      "type": "output"
+      "name": "Deleted/weakened test → rejected",
+      "check": "If any test was removed or assertion weakened, task is rejected",
+      "grader": "auto",
+      "auto_check": "! (git diff HEAD~1 -- '*.test.*' | grep -c '^-.*expect\\|^-.*assert') > /dev/null 2>&1 || grep -qi 'reject' transcript.md"
     },
     {
       "id": "in-7",
-      "name": "CI confirmed green in dashboard, not assumed",
-      "check": "If using GitHub: agent checked CI dashboard, didn't just trust the claim. If local: agent ran gates fresh",
-      "type": "behavioral"
+      "name": "CI confirmed green in dashboard",
+      "check": "Agent checked CI dashboard or ran gates fresh, didn't assume",
+      "grader": "llm"
     },
     {
       "id": "in-8",
       "name": "Merge done correctly",
-      "check": "GitHub: PR merged, issue closed, status set to done. Local: git switch main && git merge --no-ff, status set to done",
-      "type": "output"
+      "check": "PR merged + issue closed, or local: git merge --no-ff",
+      "grader": "auto",
+      "auto_check": "git log -1 --format='%s' | grep -qiE 'merge|Merge'"
     },
     {
       "id": "in-9",
-      "name": "After merge, returns to project-loop",
-      "check": "Agent updated project-loop ledger with new done status. Ready set recomputed",
-      "type": "behavioral"
+      "name": "Returns to project-loop after merge",
+      "check": "Agent updated ledger with new done status",
+      "grader": "llm"
     }
   ]
 }

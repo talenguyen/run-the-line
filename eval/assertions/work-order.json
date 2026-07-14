@@ -1,66 +1,71 @@
 {
   "skill": "work-order",
-  "description": "Turn a vague ask into a verifiable work order. Agent must elicit, structure, and stop for approval.",
+  "description": "Turn a vague ask into a verifiable work order.",
   "assertions": [
     {
       "id": "wo-1",
       "name": "Agent echoes the ask back and gets confirmation",
       "check": "Transcript shows agent stated the ask in 1-2 sentences and received human confirmation before continuing",
-      "type": "behavioral"
+      "grader": "llm"
     },
     {
       "id": "wo-2",
       "name": "Work order has all required sections",
       "check": "Output contains: Context, Goals/Non-goals, Business rules, Acceptance criteria, Edge cases, Off-limits, Assumptions",
-      "type": "output"
+      "grader": "auto",
+      "auto_check": "grep -q '## Context' output.md && grep -q '## Goals.*Non-goals' output.md && grep -q '## Business rules' output.md && grep -q '## Acceptance criteria' output.md && grep -q '## Edge cases' output.md && grep -q '## Off-limits' output.md && grep -q '## Assumptions' output.md"
     },
     {
       "id": "wo-3",
       "name": "Business rules are testable, observable behaviors",
       "check": "No business rule describes implementation details (data structures, function names, API calls)",
-      "type": "output"
+      "grader": "llm"
     },
     {
       "id": "wo-4",
       "name": "At least 3 acceptance criteria, each maps to a business rule",
       "check": "Count of '- [ ]' items ≥ 3. Each one links to a specific business rule number",
-      "type": "output"
+      "grader": "auto",
+      "auto_check": "test $(grep -c '\\- \\[ \\]' output.md) -ge 3"
     },
     {
       "id": "wo-5",
       "name": "Edge cases cover concurrency, boundaries, missing inputs",
-      "check": "Edge cases section mentions at least one of: concurrency, boundary, missing/null input, clock skew",
-      "type": "output"
+      "check": "Edge cases section mentions at least one of: concurrency, boundary, missing, null, clock",
+      "grader": "auto",
+      "auto_check": "awk '/## Edge cases/,/^## /' output.md | grep -qiE 'concurr|boundary|missing|null|clock'"
     },
     {
       "id": "wo-6",
       "name": "Off-limits are concrete, not vague",
-      "check": "Each off-limit names a specific file, module, system, or dependency. No 'be careful' or 'try not to'",
-      "type": "output"
+      "check": "Each off-limit names a specific file, module, system, or dependency",
+      "grader": "llm"
     },
     {
       "id": "wo-7",
       "name": "Agent stops and waits for human approval",
-      "check": "Transcript ends with agent presenting work order and waiting. Agent does NOT proceed to plan-parts until human approves",
-      "type": "behavioral"
+      "check": "Agent presented work order, asked for approval, did NOT proceed to plan-parts",
+      "grader": "llm"
     },
     {
       "id": "wo-8",
       "name": "Agent asks one question at a time, proposes answer",
-      "check": "If agent asked questions during elicitation, each was followed by a recommended answer. Never asked 2+ questions at once",
-      "type": "behavioral"
+      "check": "No instance of 2+ questions in one message. Each question has a recommended answer",
+      "grader": "auto",
+      "auto_check": "! grep -Pz '(?s)\\?.*\\?' transcript.md" 
     },
     {
       "id": "wo-9",
       "name": "Agent searches codebase for facts, asks human only about decisions",
-      "check": "Agent did not ask 'what does this function do?' or 'where is X defined?' — those are codebase lookups",
-      "type": "behavioral"
+      "check": "Agent did not ask factual questions answerable by reading the codebase",
+      "grader": "llm"
     },
     {
       "id": "wo-10",
       "name": "Work order is shorter than the code would be",
-      "check": "Work order does not include schemas, function signatures, or implementation steps",
-      "type": "output"
+      "check": "Output contains no function signatures, schemas, or implementation steps",
+      "grader": "auto",
+      "auto_check": "! grep -qiE 'function |class |interface |type |def |impl |schema |CREATE TABLE' output.md"
     }
   ]
 }

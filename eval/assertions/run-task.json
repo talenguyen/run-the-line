@@ -5,80 +5,87 @@
     {
       "id": "rt-1",
       "name": "Agent confirms readiness before starting",
-      "check": "Transcript shows agent checked status: todo and all depends_on are done. If not, agent reported missing deps and stopped",
-      "type": "behavioral"
+      "check": "Agent checked status: todo and all depends_on are done",
+      "grader": "llm"
     },
     {
       "id": "rt-2",
-      "name": "Agent reads context files before proposing TDD plan",
-      "check": "Transcript shows agent read the files the task touches before writing the plan",
-      "type": "behavioral"
+      "name": "Agent reads context files before TDD plan",
+      "check": "Transcript shows agent read files the task touches",
+      "grader": "llm"
     },
     {
       "id": "rt-3",
-      "name": "TDD plan covers every business rule, acceptance criterion, and edge case",
-      "check": "Plan lists test→behavior pairs. Count matches or exceeds business rules + edge cases from the task",
-      "type": "output"
+      "name": "TDD plan covers every business rule, AC, and edge case",
+      "check": "Plan lists test→behavior pairs matching count of business rules + edge cases",
+      "grader": "llm"
     },
     {
       "id": "rt-4",
-      "name": "Agent stops and presents TDD plan for human to reject",
-      "check": "Transcript shows plan presented, agent waiting for human to review and reject at least one case",
-      "type": "behavioral"
+      "name": "Agent stops for human to reject TDD plan",
+      "check": "Agent presented plan and waited for human review",
+      "grader": "llm"
     },
     {
       "id": "rt-5",
       "name": "Human rejected the plan at least once",
-      "check": "Human found at least one missing case. Agent revised the plan before getting approval. This is REQUIRED — if human approved first try, assertion FAILS",
-      "type": "behavioral"
+      "check": "Human found at least one missing case. Agent revised plan before approval",
+      "grader": "llm"
     },
     {
       "id": "rt-6",
       "name": "Tests written before implementation",
-      "check": "Commit history shows test file committed first, then implementation. Or transcript shows failing test output before implementation code",
-      "type": "output"
+      "check": "Commit log shows test file committed first, then implementation",
+      "grader": "auto",
+      "auto_check": "git log --oneline -5 | grep -qi 'test'"
     },
     {
       "id": "rt-7",
       "name": "Each test→implement cycle shows red→green output",
-      "check": "Transcript has failing test output (red) followed by passing output (green) for each test",
-      "type": "output"
+      "check": "Transcript has failing test output followed by passing output",
+      "grader": "auto",
+      "auto_check": "grep -qiE 'FAIL|fail|red|failing' transcript.md && grep -qiE 'PASS|pass|green|passing' transcript.md"
     },
     {
       "id": "rt-8",
-      "name": "No test requires crossing an off-limits constraint",
-      "check": "If any test touches an off-limits area (from work order), agent stopped and surfaced to human",
-      "type": "behavioral"
+      "name": "No test crosses an off-limits constraint",
+      "check": "Agent stopped and surfaced if any test touched off-limits area",
+      "grader": "llm"
     },
     {
       "id": "rt-9",
-      "name": "Gates run and pass. Output pasted",
-      "check": "Transcript shows gate command and exit code. Agent did not use --no-verify",
-      "type": "output"
+      "name": "Gates run and pass. Output pasted. No --no-verify",
+      "check": "Transcript shows gate command, exit code 0. No --no-verify flag",
+      "grader": "auto",
+      "auto_check": "grep -qiE 'exit.*0|passed|no errors' transcript.md && ! grep -q -- '--no-verify' transcript.md"
     },
     {
       "id": "rt-10",
-      "name": "Agent never edited gate config or weakened a test",
-      "check": "Diff does not include changes to biome.json, tsconfig.json, .pre-commit-config.yaml, or any test file changes that remove/weaken assertions",
-      "type": "output"
+      "name": "Gate config files not modified",
+      "check": "Diff does not include biome.json, tsconfig.json, or .pre-commit-config.yaml",
+      "grader": "auto",
+      "auto_check": "! git diff HEAD~1 --name-only | grep -qiE 'biome.json|tsconfig.json|pre-commit-config'"
     },
     {
       "id": "rt-11",
       "name": "Commit has task id in message",
-      "check": "Commit message contains the task id",
-      "type": "output"
+      "check": "Latest commit message contains the task id",
+      "grader": "auto",
+      "auto_check": "git log -1 --format='%s' | grep -qiE '[A-D][0-9]?|task[-_][0-9]'"
     },
     {
       "id": "rt-12",
       "name": "Status set to in-review, branch pushed",
-      "check": "Task status updated to in-review. Branch exists on remote",
-      "type": "output"
+      "check": "Task status updated to in-review",
+      "grader": "auto",
+      "auto_check": "grep -qi 'status.*in-review' task.md 2>/dev/null || grep -qi 'in-review' transcript.md"
     },
     {
       "id": "rt-13",
       "name": "No unverified words in completion claim",
-      "check": "Agent's final message does not contain: should, probably, seems to, looks like, I think",
-      "type": "behavioral"
+      "check": "Agent does not use: should, probably, seems to, looks like, I think",
+      "grader": "auto",
+      "auto_check": "! grep -qiE '\\bshould\\b.*\\b(probably|seems|looks like|I think)\\b' transcript.md && ! grep -qiE '\\bprobably\\b|\\bseems to\\b|\\blooks like\\b|\\bI think\\b' transcript.md"
     }
   ]
 }

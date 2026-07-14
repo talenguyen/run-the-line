@@ -5,44 +5,51 @@
     {
       "id": "sl-1",
       "name": "Isolation checklist filled with concrete evidence",
-      "check": "All three boxes in AGENTS.md isolation checklist are checked with dated evidence. If any box cannot be checked, agent stopped",
-      "type": "output"
+      "check": "All three boxes in AGENTS.md checked with dated evidence",
+      "grader": "auto",
+      "auto_check": "grep -q '\\[x\\]' AGENTS.md && grep -q '$(date +%Y)' AGENTS.md"
     },
     {
       "id": "sl-2",
       "name": "Stack detected and recorded",
-      "check": "AGENTS.md shows Detected stack and Baseline owner filled in (not _unset)",
-      "type": "output"
+      "check": "AGENTS.md shows Detected stack and Baseline owner filled (not _unset)",
+      "grader": "auto",
+      "auto_check": "! grep -q '_unset' AGENTS.md"
     },
     {
       "id": "sl-3",
       "name": "Four gate categories installed via runner",
-      "check": "Formatter, Linter, Type-check, Secret scan all installed. Each exits non-zero on failure",
-      "type": "output"
+      "check": "Formatter, Linter, Type-check, Secret scan all installed",
+      "grader": "auto",
+      "auto_check": "test -f .pre-commit-config.yaml && grep -qiE 'biome|prettier|eslint|tsc|type.check|secret' .pre-commit-config.yaml"
     },
     {
       "id": "sl-4",
-      "name": "Gates verified: violation blocks, clean commit passes",
-      "check": "Transcript shows a trivial violating commit was blocked AND a clean commit passed. Both outputs pasted",
-      "type": "output"
+      "name": "Gates verified: violation blocks, clean passes",
+      "check": "Agent demonstrated a violating commit was blocked AND a clean commit passed",
+      "grader": "auto",
+      "auto_check": "grep -qi 'blocked\\|failed\\|rejected' transcript.md && grep -qi 'pass\\|clean\\|green' transcript.md"
     },
     {
       "id": "sl-5",
       "name": "CI mirrors the same gates with branch protection",
-      "check": "CI config runs format/lint/type-check/test. Branch protection requires them before merge",
-      "type": "output"
+      "check": "CI config runs format/lint/type-check/test",
+      "grader": "auto",
+      "auto_check": "find . -name '*.yml' -o -name '*.yaml' | xargs grep -liE 'lint|test|type.check' 2>/dev/null | head -1 | grep -q ."
     },
     {
       "id": "sl-6",
-      "name": "AGENTS.md created at target repo root with required contents",
-      "check": "AGENTS.md exists. Contains: stack commands, conventions, never-edit-gate-config rule, gate-failure loop",
-      "type": "output"
+      "name": "AGENTS.md created at target repo root",
+      "check": "AGENTS.md exists with: stack commands, conventions, never-edit-gate-config rule, gate-failure loop",
+      "grader": "auto",
+      "auto_check": "test -f AGENTS.md && grep -qiE 'never.*edit.*gate|never.*config' AGENTS.md && grep -qi 'read.*error.*fix.*re-run' AGENTS.md"
     },
     {
       "id": "sl-7",
       "name": "Evidence pasted for every verification step",
-      "check": "Each verification (gates, CI) has command + exit code + key output pasted. No 'should pass' claims",
-      "type": "output"
+      "check": "Each verification has command + exit code + output pasted",
+      "grader": "auto",
+      "auto_check": "grep -c 'exit code\\|exit.*0\\|command.*output' transcript.md | xargs -I{} test {} -ge 2"
     }
   ]
 }

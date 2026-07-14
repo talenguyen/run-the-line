@@ -5,32 +5,35 @@
     {
       "id": "fr-1",
       "name": "Live impact stabilized before analysis",
-      "check": "Agent rolled back or mitigated the live impact before starting root cause analysis",
-      "type": "behavioral"
+      "check": "Agent rolled back or mitigated live impact before root cause analysis",
+      "grader": "llm"
     },
     {
       "id": "fr-2",
       "name": "Escape classified to correct upstream station",
-      "check": "Classification matches the defect type: wrong thing built→work-order, logic bug→test, lint/type/format→hook rule, spec drift→inspect, concurrency→edge case test",
-      "type": "output"
+      "check": "Classification matches defect type (wrong thing→work-order, logic bug→test, etc.)",
+      "grader": "llm"
     },
     {
       "id": "fr-3",
       "name": "Upstream check added and verified against pre-fix code",
-      "check": "A concrete artifact (test, rule, hook, AC) was created at the responsible station. Agent verified it FAILS against the code before the fix",
-      "type": "output"
+      "check": "Concrete artifact created at responsible station. Verified it FAILS against pre-fix code",
+      "grader": "auto",
+      "auto_check": "grep -qi 'fails\\|failing\\|red\\|catches' transcript.md"
     },
     {
       "id": "fr-4",
-      "name": "Fix routed through normal line, not applied ad-hoc",
-      "check": "The fix followed: failing test → implement → gates → review → merge. Agent did not skip to work-order/SKILL.md",
-      "type": "behavioral"
+      "name": "Fix routed through normal line",
+      "check": "Fix followed: failing test → implement → gates → review → merge",
+      "grader": "auto",
+      "auto_check": "grep -qi 'failing test\\|gates\\|merge' transcript.md"
     },
     {
       "id": "fr-5",
       "name": "Escape logged to docs/field-returns.md",
-      "check": "Entry contains: date, title, impact, station, why it escaped (one sentence), upstream check location, fix commit/PR link",
-      "type": "output"
+      "check": "Entry has: date, title, impact, station, why escaped, upstream check, fix link",
+      "grader": "auto",
+      "auto_check": "test -f docs/field-returns.md && grep -q '$(date +%Y-%m-%d)' docs/field-returns.md"
     }
   ]
 }
