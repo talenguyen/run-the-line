@@ -4,15 +4,17 @@ Start at `skills/setup-line/SKILL.md`. Each skill chains to the next.
 
 ## Rules
 
-1. **Every sentence must answer "what should I do?"** If it doesn't, delete it.
+1. **Every sentence must be an action.** Do X. Never "consider doing X", "you might want to X", or ask rhetorical questions. If a sentence isn't an action, delete it.
 2. **No philosophy, metaphors, or reasoning.**
 3. **Don't explain what the model already knows.** Skip explanations of git, TDD, PRs, hooks.
 4. **No meta-commentary about files.**
-5. **Actions only.** Do X. Never "consider doing X" or "you might want to X".
-6. **One home per concept.** If it's stated elsewhere, point there — don't repeat it.
-7. **Reference files for templates, examples, and configs.** SKILL.md files are routers — they direct to detail, don't inline it.
-8. **Constraints before explanations.**
-9. **Before adding content, re-read the whole file and prune.** Never just append.
+5. **One home per concept.** If it's stated elsewhere, point there — don't repeat it.
+6. **Reference files for templates, examples, and configs.** SKILL.md files are routers — they direct to detail, don't inline it.
+7. **Constraints before explanations.**
+8. **Before adding content, re-read the whole file and prune.** Never just append.
+9. **Every skill must end with a "Done when" section.** Each item must be verifiable by a stranger with no context.
+10. **Every skill must chain to the next.** End with `Proceed to skills/<next>/SKILL.md`.
+11. **One word = one meaning across all skills.** Never reuse a term with a different meaning in a different skill.
 
 <!-- run-the-line:start -->
 ## Constraints
