@@ -5,11 +5,11 @@ description: Create one task artifact per part (GitHub issue or docs/tasks/*.md 
 
 ## Determine mode
 
-Ask: "GitHub issues or local `docs/tasks/` directory?"
+Confirm the mode: GitHub issues or local `docs/tasks/` directory?
 
 ## Path A — GitHub issues
 
-For each part, create an issue:
+Create one issue per part:
 
 - **Title:** `[<id>] <part name>`
 - **Labels:** `ready` if the part has no dependencies; `blocked` if it does.
@@ -51,7 +51,7 @@ branch: feat/<slug>
 
 ## Verify dependencies
 
-Before presenting, run these checks:
+Run these checks before presenting:
 
 - [ ] **Acyclicity:** The dependency graph has no cycles.
 - [ ] **Every dep exists:** Every `depends_on` id references an existing task.
@@ -61,7 +61,7 @@ Before presenting, run these checks:
 
 ## Reject-first
 
-Find one missing case before presenting. It can be a missing task, a missing edge case, a missing acceptance criterion, or an unstated dependency. Add it to the task list. If you cannot find anything wrong after an honest search, note "Reject-first: no new case found" and present.
+Check for one missing case before presenting. It can be a missing task, a missing edge case, a missing acceptance criterion, or an unstated dependency. Add it to the task list. If you cannot find anything wrong after an honest search, note "Reject-first: no new case found" and present.
 
 ## Stop for approval — task list
 
