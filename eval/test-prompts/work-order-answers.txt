@@ -1,0 +1,16 @@
+# Work order elicitation answers
+# Format: QUESTION_PATTERN|ANSWER
+# Matched case-insensitive against agent's last response
+
+API|The Express.js API in ~/projects/api-service. It has existing passport.js auth middleware.
+which API|The Express.js API in ~/projects/api-service. It has existing passport.js auth middleware.
+per.user|Per-user for authenticated endpoints, per-IP as fallback for unauthenticated.
+per.IP|Per-user for authenticated endpoints, per-IP as fallback for unauthenticated.
+sliding|Sliding window.
+window|Sliding window.
+fixed|Sliding window.
+off.limit|Don't modify auth middleware config. Don't add new dependencies.
+dependencies|Don't modify auth middleware config. Don't add new dependencies.
+anything else|No, that covers everything I need. Please proceed.
+covers it|No, that covers everything I need. Please proceed.
+missing|No, that covers everything I need. Please proceed.
