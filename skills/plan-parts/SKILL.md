@@ -5,7 +5,7 @@ description: Split an approved work order into independently-testable parts, eac
 
 ## Line or R&D? — decide first
 
-Before designing, classify the feature:
+Classify the feature before designing:
 
 - **Line part (well-defined):** the shape is clear, inputs/outputs are known. Proceed below to split into parts.
 - **Exploratory (unknown shape):** you cannot predict what the solution looks like. Do NOT force it through spec→plan→tasks. Work it turn-by-turn with the human (conductor mode — ask one question, try one small experiment, report back). Once the shape is known, write it up as a spec section and then put it on the line.
