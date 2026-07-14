@@ -57,3 +57,11 @@ Check:
 ## After merge
 
 Update the project-loop ledger. A task marked `done` may unblock others.
+
+## Done when
+
+- Every acceptance criterion has a test or inspection check. Show the evidence table.
+- All judgment calls are verified — no security, data, or design issues.
+- Diff shape has no red flags: no config tampering, no unexplained dependencies, no missing tests.
+- Gates are green. Paste the command output or CI link.
+- Task is merged and `status: done`. Show the merge commit.
