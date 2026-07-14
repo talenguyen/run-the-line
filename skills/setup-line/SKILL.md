@@ -3,6 +3,12 @@ name: setup-line
 description: Set up a repo for the line. Confirm isolation, detect the stack, install fail-hard pre-commit gates (format, lint, type-check, secrets) with the ratchet, mirror gates in CI with branch protection, and write agent rules. Use once per repo, before any feature work.
 ---
 
+## Guardrails
+
+- Never proceed without confirming all three isolation boxes.
+- Never install gates that warn instead of failing — every gate must exit non-zero on failure.
+- Never skip mirroring gates in CI — local hooks are feedback only.
+
 ## 1. Confirm isolation
 
 Fill in the isolation checklist in `AGENTS.md` Project profile with concrete evidence, dated today. If any box cannot be checked, stop. Do not proceed.

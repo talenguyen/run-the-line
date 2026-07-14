@@ -3,6 +3,12 @@ name: project-loop
 description: Drive all tasks to done. Compute the ready set, pick the next task by dependency order, delegate to run-task then inspect, update status on merge, repeat. Use after the task list is approved.
 ---
 
+## Guardrails
+
+- Never run tasks in parallel — one at a time, even when the graph permits it.
+- Never skip inspect after run-task.
+- Never proceed without updating the ledger.
+
 ## 1. Sync stale statuses
 
 Scan all tasks with `status: in-review`. For each, check its PR/branch:

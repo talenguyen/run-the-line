@@ -3,6 +3,12 @@ name: make-tasks
 description: Create one task artifact per part (GitHub issue or docs/tasks/*.md file) with work order, dependencies, and status. Stop for human approval before any implementation. Use after the implementation plan is confirmed.
 ---
 
+## Guardrails
+
+- Never create tasks without verifying the dependency graph is acyclic.
+- Never over-declare dependencies — each dep must name a symbol the task actually consumes.
+- Never present without finding at least one missing case (reject-first).
+
 ## Determine mode
 
 Confirm the mode: GitHub issues or local `docs/tasks/` directory?

@@ -3,6 +3,12 @@ name: inspect
 description: Review a task diff against its work order. Check each acceptance box against evidence, verify judgment calls, analyze diff shape for upstream leaks. Use when a task reaches in-review with green tests and gates.
 ---
 
+## Guardrails
+
+- Never merge without confirming green gates in the CI dashboard.
+- Reject any diff that tampers with config files or deletes tests.
+- Never skip the diff shape analysis — config tampering and unexplained dependencies are automatic rejects.
+
 ## 1. Check acceptance criteria
 
 Read each acceptance criterion from the task's work order. Verify it against a passing test or inspection check. Record the evidence:

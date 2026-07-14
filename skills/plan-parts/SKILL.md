@@ -3,6 +3,12 @@ name: plan-parts
 description: Split an approved work order into independently-testable parts, each with its own acceptance criteria, and draw the acyclic dependency graph. Use after the work order is approved.
 ---
 
+## Guardrails
+
+- Never skip the Line vs R&D classification — unknown shapes must not go through spec→plan→tasks.
+- Never add guessed dependencies — a part depends only on types, data, or interfaces it consumes.
+- Every business rule from the work order must land in exactly one part.
+
 ## Line or R&D? — decide first
 
 Classify the feature before designing:

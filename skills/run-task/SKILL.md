@@ -3,6 +3,12 @@ name: run-task
 description: Take one ready task through: clean room → test plan → human reject once → implement test-first → run gates → commit. Each task starts fresh. Use when project-loop hands you a ready task.
 ---
 
+## Guardrails
+
+- Never bypass hooks with `--no-verify`.
+- Never edit gate config files (`biome.json`, `tsconfig.json`, `.pre-commit-config.yaml`).
+- Never delete or weaken a test to pass a check.
+
 ## 0. Clean room per task
 
 Each task is a clean room. Do not carry previous task transcripts forward.
