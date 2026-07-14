@@ -50,3 +50,9 @@ C  todo       —                            waiting on B
 ## When review is the bottleneck
 
 Do not add parallel tasks. Instead: split large tasks further, check whether upstream stations are leaking defects into review, or flag the task as needing R&D before the line.
+
+## Done when
+
+- Every task has `status: done`. Paste the final ledger.
+- The ready set is empty and nothing is `in-progress` or `in-review`.
+- The ledger was updated after every status change. Show the git log of ledger updates.
