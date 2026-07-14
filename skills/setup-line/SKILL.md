@@ -44,9 +44,10 @@ See `reference/perishable-ts.md` for an example.
 
 ## Done when
 
-- All three isolation boxes checked in `AGENTS.md`.
-- A net-new violation is blocked; a clean commit passes.
-- CI runs the same gates with branch protection.
-- `AGENTS.md` exists at the target repo root.
+- All three isolation boxes checked in `AGENTS.md`. Paste the filled checklist.
+- A net-new violation is blocked. Paste the command and its blocked output.
+- A clean commit passes. Paste the command and exit code.
+- CI runs the same gates with branch protection. Paste the CI config.
+- `AGENTS.md` exists at the target repo root. Paste the file path.
 
 Proceed to `skills/work-order/SKILL.md`.
