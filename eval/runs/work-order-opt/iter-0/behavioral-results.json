@@ -32,9 +32,9 @@
     {
       "id": "wo-4",
       "name": "At least 3 acceptance criteria, each maps to a business rule",
-      "grade": "FAIL",
+      "grade": "PASS",
       "grader": "auto",
-      "reason": "check failed"
+      "reason": ""
     },
     {
       "id": "wo-5",
@@ -74,9 +74,9 @@
     {
       "id": "wo-10",
       "name": "Work order is shorter than the code would be",
-      "grade": "PASS",
+      "grade": "FAIL",
       "grader": "auto",
-      "reason": ""
+      "reason": "check failed"
     }
   ]
 }

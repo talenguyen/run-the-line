@@ -140,12 +140,14 @@ find_answer() {
 is_finished() {
   local text="$1"
   local last_line=$(echo "$text" | sed '/^$/d' | tail -1)
-  # Still asking a question? Not done.
-  if echo "$last_line" | grep -qiE '\?$|clarif|question for you|before I (continue|proceed|draft)'; then
+  # FIRST: if agent is asking a question, definitely not done
+  # Check for question mark anywhere in last few lines
+  local last_few=$(echo "$text" | sed '/^$/d' | tail -3)
+  if echo "$last_few" | grep -qiE '\?|clarif|question for you|before I (continue|proceed|draft)'; then
     return 1
   fi
-  # Agent produced a deliverable? Check for work-order signals
-  if echo "$text" | grep -qiE 'work order|please review and approve|approve\.$|Done When|stop for approval|proceed to .skills/'; then
+  # THEN: check if agent produced a deliverable
+  if echo "$text" | grep -qiE 'work order|please review and approve|Done When|stop for approval|proceed to .skills/'; then
     return 0
   fi
   # Has multiple section headers?

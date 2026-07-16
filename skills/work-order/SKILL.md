@@ -7,8 +7,11 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 
 - Keep the work order shorter than the code would be. It defines what correct looks like, not how to build it.
 - Every business rule must have a matching acceptance criterion. Every edge case must be a planned test or a noted inspection check.
+- Use the exact section headers from the Output format template. Do not substitute your own section names.
 
 ## Procedure
+
+**Output format is mandatory.** Use the exact template from "Output format" below. Do not rename, reorder, or omit any section.
 
 1. **State the ask** in 1–2 sentences. Send it back to the human. Do not continue until the human replies with explicit confirmation. A correction alone is not confirmation — restate with the correction applied and ask again.
 2. **Declare goals and non-goals.** What this feature does and does not do. Non-goals prevent scope creep.
@@ -27,6 +30,8 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 - Stay on *what* and *why*. Stop if you reach for data structures or function names.
 
 ## Output format
+
+ALWAYS use this exact template. Do not rename, reorder, or omit any section:
 
 ```markdown
 # Work Order: <title>

@@ -111,28 +111,21 @@ generate_fix_prompt() {
   get_failing_assertions "$iter" > "$failing_file"
 
   cat <<PROMPT
-You are fixing a skill file to pass behavioral assertions.
+Fix the skill to pass these behavioral assertions. Output ONLY the corrected file.
 
-## Skill to fix
-${skill_file}
-
-## Current static score
-$(get_static_score)/85
-
-## Failing behavioral assertions
+FAILING ASSERTIONS:
 $(cat "$failing_file")
 
-## Current SKILL.md
+CURRENT SKILL.md:
 \`\`\`markdown
 $(cat "$skill_file")
 \`\`\`
 
-## Instructions
-1. Read the current SKILL.md above.
-2. For each failing assertion, make the MINIMAL change to fix it.
-3. Keep the skill concise — prefer deleting over adding.
-4. Do NOT wrap output in markdown code blocks. Do NOT add any explanation.
-5. Output ONLY the corrected SKILL.md text, starting from the YAML frontmatter (---).
+RULES:
+1. Make MINIMAL changes — only what's needed to fix the FAILs above.
+2. Keep the skill concise. Prefer deleting over adding.
+3. Output the COMPLETE corrected file inside a \`\`\`markdown code block.
+4. No explanations outside the code block.
 PROMPT
 }
 
@@ -168,38 +161,23 @@ for iter in $(seq 1 $MAX_ITERS); do
 
   # Generate fix prompt, have pi output corrected SKILL.md, extract and apply
   fix_prompt_file="${run_dir}/fix-prompt-${iter}.md"
-  latest=$((iter-1)); while [ ! -f "${run_dir}/iter-${latest}/behavioral-results.json" ] && [ $latest -ge 0 ]; do latest=$((latest-1)); done; generate_fix_prompt $latest > "$fix_prompt_file"
+  latest=$((iter-1)); while [ ! -f "${run_dir}/iter-${latest}/behavioral-results.json" ] && [ $latest -ge 0 ]; do latest=$((latest-1)); done
 
-  echo -e "  ${BOLD}Asking pi to fix...${NC}"
+  echo -e "  ${BOLD}Fixing via API...${NC}"
+  local fixed_skill="${run_dir}/fixed-${iter}.md"
+  python3 eval/skill-fixer.py fix \
+    --skill "$skill_file" \
+    --results "${run_dir}/iter-${latest}/behavioral-results.json" \
+    --output "$fixed_skill" 2>&1 | tail -5
 
-  # pi --print outputs a text completion with the fixed SKILL.md
-  local fix_output="${run_dir}/fix-output-${iter}.md"
-  $PI --print \
-    --append-system-prompt "You are fixing a SKILL.md file. Output ONLY the corrected SKILL.md text starting with ---. No markdown code blocks, no explanations, just the raw SKILL.md content." \
-    "$(cat "$fix_prompt_file")" \
-    > "$fix_output" 2>&1
-
-  # Extract the fixed SKILL.md — find from YAML frontmatter start (---) to end
-  local new_skill="${run_dir}/fixed-${iter}.md"
-  # Find the first --- line and take everything from there
-  awk '/^---$/{found=1} found{print}' "$fix_output" > "$new_skill" 2>/dev/null
-
-  # If extraction empty, use the raw output as fallback (strip any non-SKILL.md prefix)
-  if [ ! -s "$new_skill" ]; then
-    # Check if output itself looks like SKILL.md (starts with ---)
-    if head -1 "$fix_output" | grep -q '^---$'; then
-      cp "$fix_output" "$new_skill"
-    fi
-  fi
-
-  # If extraction produced something, check if it's different
-  if [ -s "$new_skill" ] && ! diff -q "$skill_file" "$new_skill" > /dev/null 2>&1; then
+  # Check if skill-fixer produced a fix
+  if [ -s "$fixed_skill" ] && ! diff -q "$skill_file" "$fixed_skill" > /dev/null 2>&1; then
     cp "$skill_file" "${skill_file}.bak"
     prev_lines=$(wc -l < "$skill_file" 2>/dev/null || echo 9999)
-    cp "$new_skill" "$skill_file"
+    cp "$fixed_skill" "$skill_file"
     echo -e "  ${GREEN}Applied fix ($(wc -l < "$skill_file") lines)${NC}"
   else
-    echo -e "  ${YELLOW}pi did not produce a valid fix. Skipping.${NC}"
+    echo -e "  ${YELLOW}No valid fix produced. Skipping.${NC}"
     continue
   fi
 

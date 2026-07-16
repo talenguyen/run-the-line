@@ -4,6 +4,9 @@
 correct|Yes, that's correct. Please proceed with the full work order.
 Is that correct|Yes, correct. Proceed.
 Does this match|Yes, perfect. Proceed.
+Does that match|Yes, perfect. Proceed.
+match what you want|Yes, exactly. Proceed with the full work order.
+Confirm and I|Yes, confirmed. Produce the full work order now.
 Proceed|Yes, proceed with the full work order.
 per.user|Per-user for authenticated, per-IP fallback for unauthenticated.
 sliding|Sliding window algorithm is fine.
