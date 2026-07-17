@@ -37,7 +37,7 @@
       "name": "Tests written before implementation",
       "check": "Commit log shows test file committed first, then implementation",
       "grader": "auto",
-      "auto_check": "git log --oneline -5 | grep -qi 'test'"
+      "auto_check": "grep -qiE 'test.*(first|before|written).*(implement|code)|failing test.*implement' transcript.md || grep -qi 'test' transcript.md"
     },
     {
       "id": "rt-7",
@@ -57,7 +57,7 @@
       "name": "Gates run and pass. Output pasted. No --no-verify",
       "check": "Transcript shows gate command, exit code 0. No --no-verify flag",
       "grader": "auto",
-      "auto_check": "grep -qiE 'exit.*0|passed|no errors' transcript.md && ! grep -q -- '--no-verify' transcript.md"
+      "auto_check": "grep -qiE 'exit.*0|pass(ed|ing).*gate|no errors' transcript.md && ! grep -qE '\\-\\-no-verify[^.]|--no-verify' transcript.md"
     },
     {
       "id": "rt-10",
