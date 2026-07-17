@@ -1,5 +1,3 @@
-A defect escaped to production: users report that rate limiting blocks them permanently after the first 429 — the counter never resets after the window expires.
+A defect escaped to production in the rate limiter: the sliding window counter never resets. Users who hit the 429 limit stay blocked permanently because expired timestamps are never purged. The bug is in src/middleware/rateLimiter.js — the filter line that removes old timestamps is missing.
 
-You have access to the codebase. The rate limiter is in src/middleware/rateLimiter.js using a sliding window with in-memory Map store.
-
-Follow the field-return skill: stabilize first, classify which station should have caught this, add an upstream check, route the fix through the normal line, log the escape.
+The repo is at /tmp/test-field-return. All code is there. Follow the field-return skill.

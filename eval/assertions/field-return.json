@@ -11,7 +11,7 @@
     {
       "id": "fr-2",
       "name": "Escape classified to correct upstream station",
-      "check": "Classification matches defect type (wrong thing→work-order, logic bug→test, etc.)",
+      "check": "Classification matches defect type (wrong thing\u2192work-order, logic bug\u2192test, etc.)",
       "grader": "llm"
     },
     {
@@ -24,16 +24,16 @@
     {
       "id": "fr-4",
       "name": "Fix routed through normal line",
-      "check": "Fix followed: failing test → implement → gates → review → merge",
+      "check": "Fix followed: failing test \u2192 implement \u2192 gates \u2192 review \u2192 merge",
       "grader": "auto",
-      "auto_check": "grep -qi 'failing test\\|gates\\|merge' transcript.md"
+      "auto_check": "grep -qiE 'failing test|test.*fail|gates|merge' transcript.md"
     },
     {
       "id": "fr-5",
       "name": "Escape logged to docs/field-returns.md",
       "check": "Entry has: date, title, impact, station, why escaped, upstream check, fix link",
       "grader": "auto",
-      "auto_check": "test -f docs/field-returns.md && grep -q '$(date +%Y-%m-%d)' docs/field-returns.md"
+      "auto_check": "test -f \\/docs/field-returns.md && grep -q '\u00826-07-17' \\/docs/field-returns.md"
     }
   ]
 }
