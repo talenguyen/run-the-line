@@ -2,7 +2,7 @@
 
 Skill: skills/work-order/SKILL.md
 Answers file: eval/test-prompts/work-order-answers.txt
-Session: eval-1784204539-ae049843
+Session: eval-1784257121-7f7b1daf
 
 ## Turn 1 (user)
 ```
@@ -22,12 +22,14 @@ Ask one question at a time if you need clarification. When you have enough, prod
 
 ## Turn 1 (agent)
 ```
-Warning: No project session found with id 'eval-1784204539-ae049843'; creating a new session with that id.
-## Step 1: State the ask
+Warning: No project session found with id 'eval-1784257121-7f7b1daf'; creating a new session with that id.
+Before I draft, I have one clarification question:
 
-**Ask:** Add rate limiting to the Express.js API. Authenticated users get 100 requests per minute (sliding window) keyed by user ID; unauthenticated requests fall back to per-IP. Exceeded limit returns HTTP 429. Must be in-memory, no new dependencies, must not touch passport.js auth config.
+**Should rate limiting apply to all routes, or only specific ones?**
 
-Is that correct?
+My recommended answer: **All routes.** Rate limiting is typically a global concern for API protection, and scoping it to specific routes adds configuration complexity without a clear rationale. If you later need exceptions (e.g., a health-check endpoint), we can add an opt-out list.
+
+Is "all routes" correct, or did you have specific routes in mind?
 ```
 
 ## Turn 2 (user)
@@ -37,153 +39,65 @@ Yes, that's correct. Please proceed with the full work order.
 
 ## Turn 2 (agent)
 ```
-## Work Order: Add Sliding-Window Rate Limiting to Express.js API
+Here is the full work order:
 
 ---
 
-### 1. Scope & Constraints
+# Work Order: API Rate Limiting — Sliding Window
 
-| Item | Detail |
-|------|--------|
-| Limit | 100 requests per minute per key |
-| Window type | Sliding (not fixed-bucket) |
-| Authenticated key | `req.user.id` |
-| Unauthenticated fallback | `req.ip` |
-| Exceeded response | HTTP 429 + `Retry-After` header |
-| Storage | In-memory (loss on restart acceptable) |
-| Dependencies | None new — vanilla Node.js only |
-| Off-limits | Do not touch passport.js config or auth middleware files |
+## Context
+Add per-user (authenticated) and per-IP (unauthenticated) rate limiting to the Express.js API at 100 requests per minute, returning HTTP 429 when exceeded.
 
----
+## Goals / Non-goals
+- Goal: Enforce a 100-request-per-minute sliding-window limit, keyed by `req.user.id` when authenticated and `req.ip` when not.
+- Goal: Return 429 with a `Retry-After` header when the limit is exceeded.
+- Goal: Include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` headers on every response.
+- Non-goal: Persistent storage — in-memory store only. Lost on restart is acceptable.
+- Non-goal: Per-route customization, admin bypass, or allowlisting.
+- Non-goal: Add new npm dependencies.
+- Non-goal: Modify passport.js auth middleware configuration.
 
-### 2. Design
+## Business rules
+1. Each authenticated user (`req.user.id`) may make at most 100 requests in any 60-second sliding window.
+2. Each unauthenticated IP (`req.ip`) may make at most 100 requests in any 60-second sliding window. Authenticated and unauthenticated limits are independent — an authenticated user sharing an IP with an unauthenticated one does not exhaust the other's quota.
+3. When a request exceeds the limit, the API responds with HTTP 429 and a `Retry-After` header set to the number of seconds until the oldest request in the window expires.
+4. Every response — pass or 429 — includes `X-RateLimit-Limit` (always 100), `X-RateLimit-Remaining` (requests left in window), and `X-RateLimit-Reset` (Unix timestamp in seconds when the window fully resets).
+5. Rate limit counting uses a true sliding window: a request made at T=0:59 expires from the window at T=1:59, not at the top of the next fixed minute.
+6. The rate limiter middleware runs after passport.js auth (so `req.user` is populated) and before any route handler.
+7. Rate limiting applies to all routes with no exceptions.
 
-#### 2a. Sliding-window algorithm
+## Acceptance criteria
+- [ ] Authenticated user sends 100 requests in ≤60 seconds — all 100 succeed (HTTP 2xx). Request 101 within the same window returns 429. *(maps to BR1, BR3)*
+- [ ] Unauthenticated IP sends 100 requests in ≤60 seconds — all 100 succeed. Request 101 returns 429. *(maps to BR2, BR3)*
+- [ ] 429 response body is JSON and includes `Retry-After` header with a positive integer. *(maps to BR3)*
+- [ ] Every response includes `X-RateLimit-Limit: 100`, `X-RateLimit-Remaining` (integer ≥ 0), and `X-RateLimit-Reset` (Unix timestamp). *(maps to BR4)*
+- [ ] User sends 50 requests, waits 61 seconds, then sends 100 more — all 150 succeed. The window slides; old requests expire. *(maps to BR5)*
+- [ ] Authenticated user and unauthenticated request from the same IP have independent counters. Exhausting the IP limit does not block the authenticated user. *(maps to BR2)*
+- [ ] `req.user` present but missing `.id` — middleware falls back to `req.ip` and does not crash. *(maps to BR2, edge case)*
 
-```
-Store: Map<key, timestamp[]>
+## Edge cases
+- **Burst at window boundary:** Sliding window prevents the double-burst that a fixed window would allow (e.g., 100 at T=0:59 and 100 at T=1:00 in the same second). Confirmed by AC-5.
+- **`req.user.id` is missing or falsy:** Fall back to `req.ip`. Covered by AC-7.
+- **`req.ip` is undefined or malformed:** Coalesce to a single `"unknown"` key. Must not throw.
+- **Rapid concurrent requests from same key:** Node.js event loop is single-threaded per process. In-memory Map mutations are safe without locks.
+- **Memory growth:** Stale keys (no requests in >60 seconds) accumulate timestamp arrays. Add lazy cleanup on each request — prune empty entries after trimming expired timestamps. Optionally, a 5-minute periodic sweep via `setInterval` in the module.
+- **Clock skew:** All headers (`Retry-After`, `X-RateLimit-Reset`) use the server clock, which is the single authoritative clock.
+- **Multiple server instances:** Out of scope for this work order. In-memory store per process is the stated non-goal.
 
-on request:
-  now = Date.now()
-  window = timestamps[key].filter(ts => now - ts < 60_000)
-  if window.length >= 100 → reject 429
-  else:
-    window.push(now)
-    timestamps[key] = window
-    allow (call next())
-```
+## Off-limits
+- Do not modify any passport.js configuration, initialization, or strategy files.
+- Do not add new npm dependencies.
+- Do not add per-route rate limit customization or bypass lists.
+- Do not introduce Redis, external stores, or persistent storage.
 
-#### 2b. Key derivation
-
-```
-key = req.user?.id ?? req.ip
-```
-
-Assumption: passport.js attaches the authenticated user at `req.user` with an `id` property after successful auth. This is standard passport behavior with `serializeUser`/`deserializeUser`.
-
-#### 2c. Middleware placement
-
-```
-app.use(passport.initialize())     // ← don't touch
-app.use(passport.session())        // ← don't touch
-app.use(rateLimiter)               // ← NEW: after auth, before routes
-app.use('/api', router)
-```
-
-Placing it after passport ensures `req.user` is populated. Unauthenticated requests still pass through — passport just leaves `req.user` undefined, so the fallback to `req.ip` works.
-
-#### 2d. 429 Response format
-
-```
-HTTP/1.1 429 Too Many Requests
-Retry-After: <seconds until oldest timestamp expires>
-X-RateLimit-Limit: 100
-X-RateLimit-Remaining: 0
-X-RateLimit-Reset: <Unix timestamp of window reset>
-Content-Type: application/json
-
-{ "error": "Too many requests. Retry after N seconds." }
-```
-
-#### 2e. Memory cleanup
-
-A `setInterval` every 60 seconds walks the Map and removes keys whose timestamps are all stale (> 60s old, or empty array). This prevents unbounded memory growth from one-hit-wonder IPs.
+## Assumptions (labeled, low-risk)
+- **A1 — App structure:** The Express `app` object lives in `src/app.js` (or `app.js` at project root). Middleware is registered with `app.use()`. If the actual file differs, we adjust the import path.
+- **A2 — User identifier:** `req.user.id` is the canonical user ID set by passport.js. If the field is `req.user._id`, `req.user.sub`, or similar, we use whatever passport sets — confirmed by inspecting the auth setup, not by modifying it.
+- **A3 — Client IP:** `req.ip` is already correctly populated (Express's `trust proxy` is configured if behind a reverse proxy). We consume `req.ip` as-is; we do not add or change proxy trust settings.
+- **A4 — Test location:** Tests follow existing project conventions (e.g., `__tests__/` co-located, or a top-level `test/` directory). We match whatever convention is already in use.
 
 ---
 
-### 3. Implementation Tasks
-
-| # | Task | Files | Estimate |
-|---|------|-------|----------|
-| 1 | Create `src/middleware/rateLimiter.js` | New file | 30 min |
-| 2 | Register middleware in app bootstrap (`app.js` or `index.js`) | 1 file, ~3 lines | 5 min |
-| 3 | Write unit tests for the rate limiter | New test file | 30 min |
-| 4 | Write integration test: 101 rapid requests → 429 | Existing test suite | 20 min |
-| 5 | Manual smoke test (curl loop) | — | 10 min |
-
-**Task 1 detail — `src/middleware/rateLimiter.js`:**
-
-```
-- Export a factory: function createRateLimiter({ windowMs = 60_000, max = 100 }) → middleware fn
-- Internal Map<string, number[]> for timestamps
-- Middleware fn: derive key, apply sliding window, pass or reject
-- Reject helper: sets 429 + headers + JSON body, does NOT call next()
-- setInterval cleanup every 60s
-```
-
-**Task 2 detail — registration:**
-
-In the file where `app.use(passport.session())` is called, add one line immediately after:
-
-```
-app.use(require('./middleware/rateLimiter')())
-```
-
-**Task 3 detail — unit tests:**
-
-- Authenticated user with 100 requests passes, 101st gets 429
-- Unauthenticated (no user) uses IP
-- Different users/IPs have independent counters
-- Window slides: burst of 50, wait 61s, another burst of 50 passes
-- Headers present on 429 response
-- Cleanup removes stale entries
-
-**Task 4 detail — integration test:**
-
-Use supertest. Send 101 authenticated requests rapidly. Assert:
-- First 100 return 2xx (or whatever the route returns)
-- 101st returns 429
-- Response body has error message
-- `Retry-After` header is present
-
----
-
-### 4. Edge Cases Covered
-
-| Case | Handling |
-|------|----------|
-| `req.ip` is undefined | Fallback to `'anonymous'` string so it doesn't crash |
-| `req.user` exists but has no `.id` | Fallback to IP |
-| Server restart | All counters reset to zero (acceptable by spec) |
-| Clock changes | `Date.now()` is monotonic within a process; NTP skew not an issue |
-| Burst exactly at window boundary | Sliding window handles this — no double-counting across fixed buckets |
-
----
-
-### 5. Done When
-
-- [ ] A `rateLimiter.js` middleware file exists at `src/middleware/rateLimiter.js`
-- [ ] It is registered in the app bootstrap immediately after passport middleware
-- [ ] No new npm dependencies appear in `package.json`
-- [ ] No passport.js config files were modified
-- [ ] `curl -H "Authorization: Bearer <token>" http://localhost:<port>/api/endpoint` 101 times: first 100 succeed, 101st returns `429` with `Retry-After` header
-- [ ] Same test without auth token: 429 after 100 from same IP
-- [ ] Different user token resets the counter independently
-- [ ] Unit tests pass: `npm test -- --testPathPattern rateLimiter`
-- [ ] Existing test suite still passes (no regressions)
-
----
-
-**Awaiting approval before proceeding to implementation.**
+**6 business rules, 7 acceptance criteria, 5 edge cases. Approve, or what should change?**
 ```
 

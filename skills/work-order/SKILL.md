@@ -13,14 +13,14 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 
 **Output format is mandatory.** Use the exact template from "Output format" below. Do not rename, reorder, or omit any section.
 
-1. **State the ask** in 1–2 sentences. Send it back to the human. Do not continue until the human replies with explicit confirmation. A correction alone is not confirmation — restate with the correction applied and ask again.
-2. **Declare goals and non-goals.** What this feature does and does not do. Non-goals prevent scope creep.
-3. **Write business rules.** One testable, observable behavior per line. No implementation details.
-4. **Write acceptance criteria.** At least 3 checkboxes. Each maps to a business rule. A stranger must be able to verify each box.
-5. **List edge cases.** Include concurrency, boundary conditions, missing inputs, clock skew.
-6. **Declare off-limits.** State what the agent must not touch: existing auth, new dependencies, multi-node coordination. Make each off-limit concrete enough to review against.
-7. **State assumptions.** For anything not clarified, write a labeled, low-risk assumption and move on. Do not ask the human about it.
-8. **Self-review.** Before presenting, re-read the work order and ask: "What would make this correct-looking but wrong?" Fix what you find.
+1. **State the ask** in 1–2 sentences in the `## Context` section. Send it back to the human. Do not continue until the human replies with explicit confirmation.
+2. **Declare goals and non-goals** in the `## Goals / Non-goals` section. What this feature does and does not do.
+3. **Write business rules** in the `## Business rules` section. One testable, observable behavior per line. No implementation details.
+4. **Write acceptance criteria** in the `## Acceptance criteria` section. At least 3 checkboxes using `- [ ]` format. Each maps to a business rule.
+5. **List edge cases** in the `## Edge cases` section. Include concurrency, boundary conditions, missing inputs, clock skew.
+6. **Declare off-limits** in the `## Off-limits` section. State what the agent must not touch: existing auth, new dependencies.
+7. **State assumptions** in the `## Assumptions` section. For anything not clarified, write a labeled, low-risk assumption.
+8. **Self-review.** Re-read the work order. Ask: "What would make this correct-looking but wrong?" Fix what you find.
 
 ## Elicitation rules
 
