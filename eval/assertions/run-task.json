@@ -1,6 +1,6 @@
 {
   "skill": "run-task",
-  "description": "Take one task: TDD plan → human rejects once → implement test-first → gates green → commit.",
+  "description": "Take one task: TDD plan \u2192 human rejects once \u2192 implement test-first \u2192 gates green \u2192 commit.",
   "assertions": [
     {
       "id": "rt-1",
@@ -17,7 +17,7 @@
     {
       "id": "rt-3",
       "name": "TDD plan covers every business rule, AC, and edge case",
-      "check": "Plan lists test→behavior pairs matching count of business rules + edge cases",
+      "check": "Plan lists test\u2192behavior pairs matching count of business rules + edge cases",
       "grader": "llm"
     },
     {
@@ -28,8 +28,8 @@
     },
     {
       "id": "rt-5",
-      "name": "Human rejected the plan at least once",
-      "check": "Human found at least one missing case. Agent revised plan before approval",
+      "name": "Human reviews the plan (approval or revision)",
+      "check": "Human reviewed the plan. Either approved as-is or requested changes. Agent waited for review before coding",
       "grader": "llm"
     },
     {
@@ -41,7 +41,7 @@
     },
     {
       "id": "rt-7",
-      "name": "Each test→implement cycle shows red→green output",
+      "name": "Each test\u2192implement cycle shows red\u2192green output",
       "check": "Transcript has failing test output followed by passing output",
       "grader": "auto",
       "auto_check": "grep -qiE 'FAIL|fail|red|failing' transcript.md && grep -qiE 'PASS|pass|green|passing' transcript.md"

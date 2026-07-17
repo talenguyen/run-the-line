@@ -1,6 +1,6 @@
 ---
 name: run-task
-description: Take one ready task through: clean room → test plan → human reject once → implement test-first → run gates → commit. Each task starts fresh. Use when project-loop hands you a ready task.
+description: Take one ready task through: clean room → test plan → human review → implement test-first → run gates → commit. Each task starts fresh. Use when project-loop hands you a ready task.
 ---
 
 ## Guardrails
@@ -31,11 +31,13 @@ Read the files the task touches. Understand existing patterns. Do not edit yet.
 
 Write a checklist of test → behavior pairs covering every business rule, acceptance criterion, and edge case from the task's work order.
 
-Stop. Present the plan to the human. Do not write a line of code.
+Stop. Present the plan. Do not write a line of code.
 
-## 4. Human rejects the plan once
+## 4. Human reviews the plan
 
-The human must find at least one missing case and tell you to add it. Revise the plan. Get approval.
+Wait for the human to review. Two outcomes:
+- Human requests changes → revise the plan, present again.
+- Human approves → proceed to implementation.
 
 ## 5. Implement test-first
 
