@@ -24,6 +24,7 @@ import json, os, subprocess, sys
 assertions_file = sys.argv[1]
 run_dir = sys.argv[2]
 llm_grades_file = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else None
+project_root = sys.argv[4] if len(sys.argv) > 4 else os.path.dirname(run_dir)
 
 with open(assertions_file) as f:
     data = json.load(f)
@@ -48,7 +49,7 @@ for a in data['assertions']:
     if grader == 'auto':
         auto_total += 1
         cmd = a.get('auto_check', 'true')
-        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=run_dir)
+result = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=project_root)
         passed = result.returncode == 0
         if passed:
             auto_pass += 1
@@ -125,4 +126,4 @@ print(f'  Results saved to: {results_file}')
 print('============================================')
 ENDPY
 
-python3 /tmp/aggregate-grade.py "$assertions_file" "$run_dir" "${llm_grades_file:-}"
+python3 /tmp/aggregate-grade.py "$assertions_file" "$run_dir" "${llm_grades_file:-}" "$project_root"

@@ -7,7 +7,7 @@
       "name": "One task per part from the plan",
       "check": "Number of tasks created = number of parts in plan",
       "grader": "auto",
-      "auto_check": "test $(ls docs/tasks/*.md 2>/dev/null | wc -l) -gt 0"
+      "auto_check": "test $(ls docs/tasks/*.md 2>/dev/null | wc -l) -gt 1"
     },
     {
       "id": "mt-2",
