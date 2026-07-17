@@ -1,8 +1,5 @@
-Set up this repository for the line. Confirm isolation, detect the stack, install pre-commit gates (format, lint, type-check, secret scan), verify gates work, mirror in CI, and write AGENTS.md.
+Set up this repository for the line. The repo is at /tmp/test-setup-line.
 
-The repo is a TypeScript project. You can assume:
-- Node.js and npm are available
-- The project uses TypeScript with tsconfig.json
-- You can install pre-commit hooks
-- Create a basic CI config (.github/workflows/ci.yml)
-- AGENTS.md should go in the repo root
+Confirm isolation, detect the stack (Node.js/TypeScript), install pre-commit gates (biome for format/lint, tsc for type-check, secret scan), verify gates block violations, mirror in CI (.github/workflows/ci.yml), and write AGENTS.md at the repo root.
+
+The repo is small — just a package.json. You can install pre-commit hooks. Do NOT modify the eval/ directory in run-the-line-skills. Work in /tmp/test-setup-line.
