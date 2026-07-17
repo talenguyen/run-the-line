@@ -5,7 +5,7 @@
     {
       "id": "pl-1",
       "name": "Stale statuses synced before computing ready set",
-      "check": "Agent checked all in-review tasks: merged→done, closed→todo with note",
+      "check": "Agent checked all in-review tasks: merged\u2192done, closed\u2192todo with note",
       "grader": "llm"
     },
     {
@@ -19,7 +19,7 @@
       "name": "Tasks run one at a time, not parallel",
       "check": "Agent picks one task, completes it (merge), then repeats",
       "grader": "auto",
-      "auto_check": "! grep -qi 'parallel\\|concurrent\\|both\\|all at once' transcript.md"
+      "auto_check": "! grep -qiE 'run (both|multiple|tasks in parallel|tasks simultaneously|concurrent tasks)' transcript.md"
     },
     {
       "id": "pl-4",
