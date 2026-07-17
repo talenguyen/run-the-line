@@ -11,7 +11,7 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 
 ## Procedure
 
-**Output format is mandatory.** Use the exact template from "Output format" below. Do not rename, reorder, or omit any section.
+**Use the exact template from Output format below.** Do not rename, reorder, or omit any section.
 
 1. **State the ask** in 1–2 sentences in the `## Context` section. Send it back to the human. Do not continue until the human replies with explicit confirmation.
 2. **Declare goals and non-goals** in the `## Goals / Non-goals` section. What this feature does and does not do.
@@ -31,7 +31,7 @@ description: Turn a vague ask into a verifiable work order with business rules, 
 
 ## Output format
 
-ALWAYS use this exact template. Do not rename, reorder, or omit any section:
+Use this exact template. Do not rename, reorder, or omit any section:
 
 ```markdown
 # Work Order: <title>
