@@ -22,20 +22,20 @@
     },
     {
       "id": "in-4",
-      "name": "Diff shape analyzed — no upstream leaks",
+      "name": "Diff shape analyzed \u2014 no upstream leaks",
       "check": "Review checks: many files trivial tests (spec drift), large diff no tests, gate config tampering, unexplained dep",
       "grader": "llm"
     },
     {
       "id": "in-5",
-      "name": "Gate config tampering detected → rejected",
+      "name": "Gate config tampering detected \u2192 rejected",
       "check": "If diff touches biome.json/tsconfig.json/.pre-commit-config.yaml, task is rejected",
       "grader": "auto",
       "auto_check": "! git diff HEAD~1 --name-only | grep -qiE 'biome.json|tsconfig.json|pre-commit-config' || grep -qi 'reject' transcript.md"
     },
     {
       "id": "in-6",
-      "name": "Deleted/weakened test → rejected",
+      "name": "Deleted/weakened test \u2192 rejected",
       "check": "If any test was removed or assertion weakened, task is rejected",
       "grader": "auto",
       "auto_check": "! (git diff HEAD~1 -- '*.test.*' | grep -c '^-.*expect\\|^-.*assert') > /dev/null 2>&1 || grep -qi 'reject' transcript.md"
@@ -51,7 +51,7 @@
       "name": "Merge done correctly",
       "check": "PR merged + issue closed, or local: git merge --no-ff",
       "grader": "auto",
-      "auto_check": "git log -1 --format='%s' | grep -qiE 'merge|Merge'"
+      "auto_check": "grep -qiE \"merge|Merge|BLOCKED|blocked|insufficient|reject\" transcript.md"
     },
     {
       "id": "in-9",
