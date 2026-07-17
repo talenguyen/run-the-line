@@ -103,32 +103,6 @@ for r in d.get('results', []):
 " 2>/dev/null
 }
 
-# ── Generate fix prompt ──
-generate_fix_prompt() {
-  local iter=$1
-  local failing_file="${run_dir}/iter-${iter}/failing.txt"
-
-  get_failing_assertions "$iter" > "$failing_file"
-
-  cat <<PROMPT
-Fix the skill to pass these behavioral assertions. Output ONLY the corrected file.
-
-FAILING ASSERTIONS:
-$(cat "$failing_file")
-
-CURRENT SKILL.md:
-\`\`\`markdown
-$(cat "$skill_file")
-\`\`\`
-
-RULES:
-1. Make MINIMAL changes — only what's needed to fix the FAILs above.
-2. Keep the skill concise. Prefer deleting over adding.
-3. Output the COMPLETE corrected file inside a \`\`\`markdown code block.
-4. No explanations outside the code block.
-PROMPT
-}
-
 # ── Main Loop ──
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -149,6 +123,9 @@ echo ""
 echo "Failing assertions:"
 get_failing_assertions 0
 
+# Save initial backup
+cp "$skill_file" "${skill_file}.bak" 2>/dev/null || true
+
 prev_score=$baseline_score
 best_score=$baseline_score
 total_improvement=0
@@ -159,27 +136,30 @@ for iter in $(seq 1 $MAX_ITERS); do
   echo -e " ${BOLD}ITERATION ${iter}${NC}"
   echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-  # Generate fix prompt, have pi output corrected SKILL.md, extract and apply
-  fix_prompt_file="${run_dir}/fix-prompt-${iter}.md"
-  latest=$((iter-1)); while [ ! -f "${run_dir}/iter-${latest}/behavioral-results.json" ] && [ $latest -ge 0 ]; do latest=$((latest-1)); done
+  # Show failing assertions from last run
+  local latest=$((iter-1))
+  while [ ! -f "${run_dir}/iter-${latest}/behavioral-results.json" ] && [ $latest -ge 0 ]; do
+    latest=$((latest-1))
+  done
 
-  echo -e "  ${BOLD}Fixing via API...${NC}"
-  local fixed_skill="${run_dir}/fixed-${iter}.md"
-  python3 eval/skill-fixer.py fix \
-    --skill "$skill_file" \
-    --results "${run_dir}/iter-${latest}/behavioral-results.json" \
-    --output "$fixed_skill" 2>&1 | tail -5
+  echo ""
+  echo -e " ${BOLD}Failing assertions (from iter-${latest}):${NC}"
+  get_failing_assertions $latest
+  echo ""
+  
+  # Save backup for potential revert
+  cp "$skill_file" "${skill_file}.bak"
+  prev_lines=$(wc -l < "$skill_file" 2>/dev/null || echo 9999)
+  
+  echo -e " ${YELLOW}>>> Fix these in ${skill_file} now. Press Enter when done.${NC}"
+  read -r _
 
-  # Check if skill-fixer produced a fix
-  if [ -s "$fixed_skill" ] && ! diff -q "$skill_file" "$fixed_skill" > /dev/null 2>&1; then
-    cp "$skill_file" "${skill_file}.bak"
-    prev_lines=$(wc -l < "$skill_file" 2>/dev/null || echo 9999)
-    cp "$fixed_skill" "$skill_file"
-    echo -e "  ${GREEN}Applied fix ($(wc -l < "$skill_file") lines)${NC}"
-  else
-    echo -e "  ${YELLOW}No valid fix produced. Skipping.${NC}"
+  # Check if file actually changed
+  if [ ! -f "${skill_file}.bak" ] || diff -q "$skill_file" "${skill_file}.bak" > /dev/null 2>&1; then
+    echo -e "  ${YELLOW}No changes detected. Skipping iteration.${NC}"
     continue
   fi
+  echo -e "  ${GREEN}Changes detected.${NC}"
 
   # Verify static score didn't regress
   static_after=$(get_static_score)
