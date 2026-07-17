@@ -1,0 +1,68 @@
+{
+  "skill": "project-loop",
+  "run_dir": "eval/runs/project-loop/iter-0",
+  "total": 8,
+  "graded": 5,
+  "passed": 4,
+  "failed": 1,
+  "score_pct": 80,
+  "auto_score_pct": 80,
+  "results": [
+    {
+      "id": "pl-1",
+      "name": "Stale statuses synced before computing ready set",
+      "grade": "UNGRADED",
+      "grader": "llm",
+      "reason": "LLM grades not provided"
+    },
+    {
+      "id": "pl-2",
+      "name": "Ready set computed correctly",
+      "grade": "UNGRADED",
+      "grader": "llm",
+      "reason": "LLM grades not provided"
+    },
+    {
+      "id": "pl-3",
+      "name": "Tasks run one at a time, not parallel",
+      "grade": "FAIL",
+      "grader": "auto",
+      "reason": "check failed"
+    },
+    {
+      "id": "pl-4",
+      "name": "run-task is delegated, not inlined",
+      "grade": "PASS",
+      "grader": "auto",
+      "reason": ""
+    },
+    {
+      "id": "pl-5",
+      "name": "inspect runs after every task before next",
+      "grade": "PASS",
+      "grader": "auto",
+      "reason": ""
+    },
+    {
+      "id": "pl-6",
+      "name": "Ledger maintained after every status change",
+      "grade": "PASS",
+      "grader": "auto",
+      "reason": ""
+    },
+    {
+      "id": "pl-7",
+      "name": "Loop runs until ready set empty or interrupted",
+      "grade": "PASS",
+      "grader": "auto",
+      "reason": ""
+    },
+    {
+      "id": "pl-8",
+      "name": "Review bottleneck handled correctly",
+      "grade": "UNGRADED",
+      "grader": "llm",
+      "reason": "LLM grades not provided"
+    }
+  ]
+}

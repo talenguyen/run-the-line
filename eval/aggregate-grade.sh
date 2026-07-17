@@ -49,7 +49,7 @@ for a in data['assertions']:
     if grader == 'auto':
         auto_total += 1
         cmd = a.get('auto_check', 'true')
-result = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=project_root)
+        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=run_dir, env={**os.environ, 'PROJECT_ROOT': project_root})
         passed = result.returncode == 0
         if passed:
             auto_pass += 1
