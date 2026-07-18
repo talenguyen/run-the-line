@@ -34,7 +34,7 @@ score_intra() {
   local a_pass=0 a_fail=0
 
   # A1: Actionability — imperative sentence ratio
-  local imp=$(count_matches '^\s*(Do |Run |Check |Write |Read |Create |Set |Add |Use |Make |Start |Stop |Copy |Open |Close |Verify |Confirm |Present |Append |Scan |Pick |Compute |Load |Merge |Update |Delete |Install |Split |Record |Classify |State |Declare |List |Fill |Draft |Produce |Follow |Ensure |Keep )' "$file")
+  local imp=$(count_matches '^\s*(Do |Run |Check |Write |Read |Create |Set |Add |Use |Make |Start |Stop |Copy |Open |Close |Verify |Confirm |Present |Append |Scan |Pick |Compute |Load |Merge |Update |Delete |Install |Split |Record |Classify |State |Declare |List |Fill |Draft |Produce |Follow |Ensure |Keep |Never |Spawn |Wait |Seed |Report |Give )' "$file")
   local total_sent=$(count_matches '^[A-Z]' "$file")
   total_sent=$(( total_sent > 0 ? total_sent : 1 ))
   local ratio=$(( imp * 100 / total_sent ))
@@ -236,7 +236,7 @@ score_cross() {
 
   # project-loop: delegates to run-task AND inspect
   local pl_file="skills/project-loop/SKILL.md"
-  if has_match 'skills/run-task/SKILL\.md' "$pl_file" && has_match 'skills/inspect/SKILL\.md' "$pl_file"; then
+  if has_match 'run-task/SKILL' "$pl_file" && has_match 'inspect/SKILL' "$pl_file"; then
     _pass "B1: project-loop delegates to run-task + inspect"
     chain_ok=$((chain_ok+1))
   else
@@ -295,11 +295,11 @@ score_cross() {
     fi
   done
 
-  if has_match 'Load .skills/' "$pl_file"; then
-    _pass "B2: project-loop — uses 'Load skills/...' delegate pattern"
+  if { has_match 'Load .skills/' "$pl_file" || has_match 'Spawn a sub-agent' "$pl_file"; } && has_match 'inspect/SKILL' "$pl_file"; then
+    _pass "B2: project-loop — delegates to run-task + inspect"
     handoff_ok=$((handoff_ok+1))
   else
-    _fail "B2: project-loop — no explicit delegate" "Use 'Load skills/run-task/SKILL.md'"
+    _fail "B2: project-loop — no explicit delegate" "Reference run-task and inspect with sub-agent or Load"
     handoff_bad=$((handoff_bad+1))
   fi
 

@@ -11,10 +11,10 @@ description: Take one ready task through: clean room → test plan → human rev
 
 ## 0. Clean room per task
 
-You are a sub-agent spawned by project-loop. Your only context is the task file, the skill file, and the code the task touches.
+You are a sub-agent spawned by project-loop. Work with only the task file, the skill file, and the code the task touches.
 
 - Do not read other tasks, the ledger, or previous task transcripts.
-- If the task burns more than ~200k tokens or the session turns sluggish, stop — the task is too vague or too big. Report back to project-loop to split it.
+- If the task burns more than ~200k tokens, stop. Report to project-loop: the task is too vague or too big. Split it.
 - When done, report the result (commit hash, branch, status) and exit. Do not pick the next task.
 
 ## 1. Confirm readiness

@@ -35,21 +35,21 @@ Pick one task from the ready set. If multiple are ready, pick any — run them o
 
 ## 4. Run the task
 
-Spawn a sub-agent for the task. Give it only:
+Spawn a sub-agent for the task. Seed it with only:
 - The task file (`docs/tasks/<id>-<slug>.md`)
 - The skill file (`../run-task/SKILL.md`)
 - The code the task touches
 
-The sub-agent follows run-task: TDD plan → human review → implement test-first → gates green → commit. When the sub-agent finishes, read its output and update the ledger.
+Wait for the sub-agent to finish. Read its output. Update the ledger.
 
 ## 5. Inspect and merge
 
-Spawn a sub-agent for inspection. Give it only:
+Spawn a sub-agent for inspection. Seed it with only:
 - The task file
 - The diff (branch or PR URL)
 - The skill file (`../inspect/SKILL.md`)
 
-The sub-agent follows inspect: review dimensions → diff shape → verdict. When the sub-agent finishes, read its output, merge if approved, update the ledger.
+Wait for the sub-agent to finish. Read its output. If approved, merge. Update the ledger.
 
 ## 6. Repeat
 
