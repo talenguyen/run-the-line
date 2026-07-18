@@ -15,6 +15,7 @@ Start at `skills/setup-line/SKILL.md`. Each skill chains to the next.
 9. **Every skill must end with a "Done when" section.** Each item must be verifiable by a stranger with no context.
 10. **Every skill must chain to the next.** End with `Proceed to skills/<next>/SKILL.md`.
 11. **One word = one meaning across all skills.** Never reuse a term with a different meaning in a different skill.
+12. **Run `zsh eval/score.sh` before claiming a skill is done.** Score must not regress. Fix any FAIL before committing.
 
 <!-- run-the-line:start -->
 ## Constraints
@@ -26,6 +27,8 @@ Start at `skills/setup-line/SKILL.md`. Each skill chains to the next.
 5. **Isolate before unattended runs.** Throwaway branch, no prod credentials, cost ceiling. Run `skills/setup-line/SKILL.md` to verify.
 6. **Read code before editing.**
 7. **Show evidence.** Paste command output. Don't claim a check passed without showing it.
+8. **Never ask "should I continue?"** The loop runs until done, blocked, or human interrupts. Do not pause between tasks to ask permission.
+9. **Run `zsh eval/score.sh` after every skill change.** Score must not regress. Behavioral score must improve or hold.
 
 ## When a gate fails
 
@@ -38,8 +41,8 @@ Start at `skills/setup-line/SKILL.md`. Each skill chains to the next.
 <!-- project-profile:start -->
 <!-- Run skills/setup-line/SKILL.md to fill this in. -->
 
-**Detected stack:** _unset_
-**Baseline owner:** _unset_
+**Detected stack:** Shell/Zsh, Python, Markdown (skill pipeline + eval tools)
+**Baseline owner:** run-the-line
 
 **Isolation checklist:**
 - [ ] Agent runs on a throwaway branch, worktree, or container — not the only checkout
