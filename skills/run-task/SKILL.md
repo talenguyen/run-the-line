@@ -11,13 +11,11 @@ description: Take one ready task through: clean room → test plan → human rev
 
 ## 0. Clean room per task
 
-Each task is a clean room. Do not carry previous task transcripts forward.
+You are a sub-agent spawned by project-loop. Your only context is the task file, the skill file, and the code the task touches.
 
-- **Best:** dispatch one sub-agent per task, seeded with only that task file + its spec/plan + the code it touches. Controller keeps a one-line ledger (id → status → branch).
-- **Fallback:** compact between tasks — drop all working details, keep the ledger, re-read the next task's files fresh.
-- If a single task burns more than ~200k tokens or the session turns sluggish, stop — the task is too vague or too big. Split it.
-
-After one task completes, proceed to the next ready task without pausing to ask "should I continue?" Only stop when: blocked, ambiguous, gate failure you cannot fix, or all tasks are done.
+- Do not read other tasks, the ledger, or previous task transcripts.
+- If the task burns more than ~200k tokens or the session turns sluggish, stop — the task is too vague or too big. Report back to project-loop to split it.
+- When done, report the result (commit hash, branch, status) and exit. Do not pick the next task.
 
 ## 1. Confirm readiness
 

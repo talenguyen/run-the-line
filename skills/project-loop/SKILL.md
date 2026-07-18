@@ -6,8 +6,10 @@ description: Drive all tasks to done. Compute the ready set, pick the next task 
 ## Guardrails
 
 - Never run tasks in parallel — one at a time, even when the graph permits it.
+- Never run tasks inline — always spawn a sub-agent per task.
 - Never skip inspect after run-task.
 - Never proceed without updating the ledger.
+- Keep only the ledger in your context. Do not carry task details between iterations.
 
 ## 1. Sync stale statuses
 
@@ -33,11 +35,21 @@ Pick one task from the ready set. If multiple are ready, pick any — run them o
 
 ## 4. Run the task
 
-Load `skills/run-task/SKILL.md`. Follow its steps: TDD plan → human rejects once → implement test-first → gates green → commit.
+Spawn a sub-agent for the task. Give it only:
+- The task file (`docs/tasks/<id>-<slug>.md`)
+- The skill file (`../run-task/SKILL.md`)
+- The code the task touches
+
+The sub-agent follows run-task: TDD plan → human review → implement test-first → gates green → commit. When the sub-agent finishes, read its output and update the ledger.
 
 ## 5. Inspect and merge
 
-Load `skills/inspect/SKILL.md`. Review the task's diff, merge, set `status: done`.
+Spawn a sub-agent for inspection. Give it only:
+- The task file
+- The diff (branch or PR URL)
+- The skill file (`../inspect/SKILL.md`)
+
+The sub-agent follows inspect: review dimensions → diff shape → verdict. When the sub-agent finishes, read its output, merge if approved, update the ledger.
 
 ## 6. Repeat
 
