@@ -20,12 +20,35 @@ Read each acceptance criterion from the task's work order. Verify it against a p
 
 A box without evidence is a leak. Add the test or note it as an inspection check.
 
-## 2. Verify judgment calls
+## 2. Review dimensions
 
-- Verify security boundaries match the threat model.
-- Check data handling — reject any storage or logging of sensitive data.
-- Resolve ambiguous spec choices against product intent.
-- Confirm design follows existing patterns.
+Check each dimension against the diff. Flag issues with severity:
+- 🔴 **Critical** — must fix before merge.
+- 🟡 **Suggestion** — consider, but don't block.
+
+### Security
+- Secrets or credentials in code.
+- Missing authentication or authorization checks.
+- SQL injection, XSS, path traversal.
+- Insecure deserialization or unsafe input handling.
+- Sensitive data logged or stored in plaintext.
+
+### Correctness
+- Missing edge cases (null, empty input, overflow, boundary).
+- Race conditions or concurrency gaps.
+- Error handling — are failures propagated correctly?
+- Type safety — any `any` or unsafe casts without guards?
+
+### Performance
+- N+1 queries or unbounded loops in hot paths.
+- Missing indexes on new query patterns.
+- Unnecessary allocations or resource leaks.
+
+### Maintainability
+- Naming clarity — do names describe what they do?
+- Single responsibility — does each function/class do one thing?
+- Duplication — is the same logic copied instead of shared?
+- Test coverage — do tests cover the change and edge cases?
 
 ## 3. Analyze diff shape
 
@@ -36,13 +59,40 @@ A box without evidence is a leak. Add the test or note it as an inspection check
 | Changed biome.json/tsconfig.json or deleted test | Reject — gate config tampered |
 | Unexplained new dependency | Flag to human |
 | Multiple approaches in one file | Split the task further |
+| Fix touches callers instead of root cause | Reject — ask for root-cause fix |
 
-## 4. Check for AI-specific issues
+## 4. Output format
 
-- Flag any unexplained new dependency.
-- Reject diffs much larger than test coverage.
-- Verify CI green in the dashboard — do not claim it without checking.
-- Reject fixes that touch callers instead of the root cause.
+Use this exact template:
+
+```markdown
+## Code Review: <task-id> — <title>
+
+### Summary
+<1–2 sentences on what changed and overall quality>
+
+### Critical Issues
+| # | File | Issue | Dimension |
+|---|------|-------|-----------|
+| 1 | <file> | <description> | Security |
+
+### Suggestions
+| # | File | Suggestion | Dimension |
+|---|------|------------|-----------|
+| 1 | <file> | <description> | Performance |
+
+### What Looks Good
+- <positive observations>
+
+### AC Verification
+- [x] <criterion> — test: <file:line>
+- [ ] <criterion> — needs verification
+
+### Verdict
+- [ ] Approve — no critical issues, ready to merge.
+- [ ] Request Changes — critical issues must be fixed.
+- [ ] Needs Discussion — ambiguous spec or design choice.
+```
 
 ## 5. Merge
 
@@ -65,8 +115,10 @@ Update the project-loop ledger. When a task reaches `done`, check if it unblocks
 
 ## Done when
 
-- Match every acceptance criterion to a test or inspection check. Show the evidence table.
-- Verify all judgment calls. Confirm no security, data, or design issues remain.
-- Scan the diff shape. Reject config tampering, unexplained dependencies, and missing tests.
-- Run gates and paste the command output or CI link showing green.
-- Merge the task and set `status: done`. Show the merge commit.
+- Every acceptance criterion is matched to a test or inspection check. Show the evidence table.
+- All four review dimensions (Security, Correctness, Performance, Maintainability) are checked.
+- Critical issues are flagged with file and line references.
+- Diff shape analysis found no config tampering, unexplained dependencies, or missing tests.
+- Gates are green. Paste the command output or CI link.
+- Verdict is set: Approve, Request Changes, or Needs Discussion.
+- If Approved: merged and `status: done`. Show the merge commit.
