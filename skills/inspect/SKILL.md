@@ -68,10 +68,11 @@ If the implementation changed the design or behavior from the original work orde
 - Update the work order file to match the implemented behavior.
 - Update the task file if acceptance criteria changed.
 - Note the change in the review verdict so the human can verify.
+- If the suggestion is a refactor (naming, duplication, structure), create a refactor task in the task list instead of blocking the merge. Set `depends_on: [<current-task>]`.
 
 Do not approve a diff that contradicts the work order without updating the work order first.
 
-## 4. Output format
+## 5. Output format
 
 Use this exact template:
 
@@ -104,7 +105,7 @@ Use this exact template:
 - [ ] Needs Discussion — ambiguous spec or design choice.
 ```
 
-## 5. Merge
+## 6. Merge
 
 ### GitHub PR
 

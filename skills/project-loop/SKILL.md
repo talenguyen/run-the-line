@@ -37,7 +37,7 @@ Pick one task from the ready set. If multiple are ready, pick any — run them o
 
 Spawn a sub-agent for the task. Seed it with only:
 - The task file (`docs/tasks/<id>-<slug>.md`)
-- The skill file (`../run-task/SKILL.md`)
+- The skill file (`../run-task/SKILL.md` for feature tasks, `../refactor/SKILL.md` for refactor tasks)
 - The code the task touches
 
 Wait for the sub-agent to finish. Read its output. Update the ledger.
@@ -50,6 +50,8 @@ Spawn a sub-agent for inspection. Seed it with only:
 - The skill file (`../inspect/SKILL.md`)
 
 Wait for the sub-agent to finish. Read its output. If approved, merge. Update the ledger.
+
+If the inspection created refactor tasks, add them to the ready set with `depends_on: [<merged-task>]`.
 
 ## 6. Repeat
 
