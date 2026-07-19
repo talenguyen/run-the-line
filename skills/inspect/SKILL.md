@@ -60,6 +60,16 @@ Check each dimension against the diff. Flag issues with severity:
 | Unexplained new dependency | Flag to human |
 | Multiple approaches in one file | Split the task further |
 | Fix touches callers instead of root cause | Reject — ask for root-cause fix |
+| Implementation differs from work order | Request Changes — update work order to match |
+
+## 4. Sync documentation
+
+If the implementation changed the design or behavior from the original work order:
+- Update the work order file to match the implemented behavior.
+- Update the task file if acceptance criteria changed.
+- Note the change in the review verdict so the human can verify.
+
+Do not approve a diff that contradicts the work order without updating the work order first.
 
 ## 4. Output format
 
@@ -121,4 +131,4 @@ Update the project-loop ledger. When a task reaches `done`, check if it unblocks
 - Diff shape analysis found no config tampering, unexplained dependencies, or missing tests.
 - Gates are green. Paste the command output or CI link.
 - Verdict is set: Approve, Request Changes, or Needs Discussion.
-- If Approved: merged and `status: done`. Show the merge commit.
+- If implementation diverged from work order, the work order and task file are updated to match.

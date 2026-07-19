@@ -44,7 +44,8 @@ Wait for the human to review. Two outcomes:
 3. Write one failing test. Run it. Paste the red output.
 4. Write the minimum code to turn it green. Run it. Paste the green output.
 5. Repeat for every test in the plan.
-6. If any test requires crossing an off-limits constraint from the work order, stop and surface it to the human.
+6. If implementation diverges from the task's work order, stop. Update the work order to match before continuing.
+7. If any test requires crossing an off-limits constraint from the work order, stop and surface it to the human.
 
 ## 6. Run gates
 
