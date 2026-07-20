@@ -47,6 +47,16 @@ Wait for the human to review. Two outcomes:
 6. If implementation diverges from the task's work order, stop. Update the work order to match before continuing.
 7. If any test requires crossing an off-limits constraint from the work order, stop and surface it to the human.
 
+### When to route back
+
+| Situation | Action |
+|---|---|
+| Test reveals a missing business rule or edge case | Stop. Return to work-order. Add the rule. Re-plan if needed. |
+| Implementation needs a different design than planned | Stop. Update plan-parts. Update affected task files. |
+| Spec is wrong — the feature should work differently | Stop. Surface to human. Update work-order together. |
+| Simple parameter change (threshold, limit, timeout) | Update the constant and the task file. Continue. |
+| Logic bug found during implementation | Fix it in the TDD cycle. Do not change the work order. |
+
 ## 6. Run gates
 
 Run the pre-commit gates. On failure: read the error, fix the exact issue, re-run. Paste the output.

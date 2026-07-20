@@ -105,7 +105,18 @@ Use this exact template:
 - [ ] Needs Discussion — ambiguous spec or design choice.
 ```
 
-## 6. Merge
+## 6. Route the verdict
+
+| Verdict | What happens next |
+|---|---|
+| **Approve** | Merge. Set `status: done`. |
+| **Request Changes — logic bug** | Route back to run-task. Fix in the TDD cycle on the same branch. |
+| **Request Changes — missing spec** | Route back to work-order. Add the missing rule or edge case. Re-plan if scope changed. |
+| **Request Changes — wrong design** | Route back to plan-parts. Update the plan. Recreate affected tasks. |
+| **Request Changes — spec drift** | Update the work order to match implementation. Then approve. |
+| **Needs Discussion** | Pause. Surface the ambiguous spec or design choice to the human. |
+
+## 7. Merge
 
 ### GitHub PR
 
