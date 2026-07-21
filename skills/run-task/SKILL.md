@@ -57,7 +57,23 @@ Wait for the human to review. Two outcomes:
 | Simple parameter change (threshold, limit, timeout) | Update the constant and the task file. Continue. |
 | Logic bug found during implementation | Fix it in the TDD cycle. Do not change the work order. |
 
-## 6. Run gates
+## 6. Self-evaluate
+
+Before running gates, rate your work on 5 axes. Score 1–5 each. Cite specific evidence.
+
+| Axis | Question | Evidence | Score |
+|---|---|---|---|
+| **Accuracy** | Are the facts, claims, and outputs correct? No hallucinations? | Test output, lint output, type-check output | 1–5 |
+| **Completeness** | Did it cover every business rule, AC, and edge case? | Count rules vs. tests written | 1–5 |
+| **Clarity** | Is the code readable? Are names descriptive? | Spot-check function and variable names | 1–5 |
+| **Actionability** | Can someone else merge and deploy this without asking questions? | Diff stat, commit message, test coverage | 1–5 |
+| **Conciseness** | Is the diff as small as possible? No dead code, no over-engineering? | `git diff --stat` line count | 1–5 |
+
+Every score below 5 must cite the gap. "Everything is a 5" is not an evaluation — find at least one improvement.
+
+If any axis scores 2 or below, fix it before proceeding to gates.
+
+## 7. Run gates
 
 Run the pre-commit gates. On failure: read the error, fix the exact issue, re-run. Paste the output.
 
@@ -65,7 +81,7 @@ Run the pre-commit gates. On failure: read the error, fix the exact issue, re-ru
 - Never edit gate config files.
 - Never delete or weaken a test.
 
-## 7. Commit and hand off
+## 8. Commit and hand off
 
 Commit with the task id in the message. Set `status: in-review`. Push the branch.
 

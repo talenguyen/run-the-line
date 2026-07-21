@@ -28,10 +28,18 @@ Check each dimension against the diff. Flag issues with severity:
 
 ### Security
 - Secrets or credentials in code.
+  - ❌ `const key = "sk-..."` — hardcoded secret.
+  - ✅ `const key = process.env.API_KEY` — from environment.
 - Missing authentication or authorization checks.
+  - ❌ Endpoint has no auth middleware, no role check.
+  - ✅ `if (!req.user) return 403` before sensitive operation.
 - SQL injection, XSS, path traversal.
+  - ❌ `db.query("SELECT * FROM users WHERE id = '" + id + "'")`
+  - ✅ Parameterized query: `db.query('SELECT * FROM users WHERE id = $1', [id])`
 - Insecure deserialization or unsafe input handling.
 - Sensitive data logged or stored in plaintext.
+  - ❌ `console.log('User:', { email, password })`
+  - ✅ `console.log('User:', { email })` — redact sensitive fields.
 
 ### Correctness
 - Missing edge cases (null, empty input, overflow, boundary).
