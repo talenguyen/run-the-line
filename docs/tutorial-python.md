@@ -9,7 +9,7 @@ merged code. Uses local `docs/tasks/` mode (Path B).
 
 ## Step 1 — setup-line
 
-**Agent loads:** `skills/setup-line/SKILL.md`
+**Agent loads:** `setup-line`
 
 **What happens:**
 
@@ -17,7 +17,7 @@ Agent checks isolation, creates `AGENTS.md` and gate config:
 
 ```
 pip install ruff mypy pytest pre-commit
-# Create pyproject.toml, mypy.ini, .pre-commit-config.yaml (copy from skills/setup-line/reference/perishable-python.md)
+# Create pyproject.toml, mypy.ini, .pre-commit-config.yaml (copy from setup-line/reference/perishable-python.md)
 pre-commit install
 pre-commit run --all-files
 ```
@@ -45,7 +45,7 @@ Python 3.12, pytest, Ruff, mypy, pre-commit. pip.
 
 ## Step 2 — work-order (Gate 1)
 
-**Agent loads:** `skills/work-order/SKILL.md`
+**Agent loads:** `work-order`
 
 **Vague ask:** "I want a CLI to track my expenses."
 
@@ -95,7 +95,7 @@ summaries by category, check against a monthly budget.
 
 ## Step 3 — plan-parts
 
-**Agent loads:** `skills/plan-parts/SKILL.md`
+**Agent loads:** `plan-parts`
 
 **Agent produces:**
 
@@ -158,7 +158,7 @@ A and B share no files. Sequential first.
 
 ## Step 4 — make-tasks (Gate 2)
 
-**Agent loads:** `skills/make-tasks/SKILL.md`
+**Agent loads:** `make-tasks`
 
 **Agent asks:** "GitHub issues or local files?" → **Human: "local files."**
 
@@ -213,11 +213,11 @@ branch: feat/csv-storage
 
 ## Step 5 — project-loop (3 laps)
 
-**Agent loads:** `skills/project-loop/SKILL.md`
+**Agent loads:** `project-loop`
 
 ### Lap 1: Task A (CSV storage)
 
-Agent loads `skills/run-task/SKILL.md`.
+Agent loads `run-task`.
 
 **TDD plan:**
 ```text
@@ -280,7 +280,7 @@ D  done  feat/budget-alert   PR #4 merged
 A user reports: "I set my budget to 500, spent 499.99, and got no warning. But 499.99 + a
 coffee puts me over."
 
-Agent loads `skills/field-return/SKILL.md`.
+Agent loads `field-return`.
 
 **Classify:** Station 2 — no test for floating-point edge near the boundary.
 

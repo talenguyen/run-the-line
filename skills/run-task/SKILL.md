@@ -1,7 +1,14 @@
 ---
 name: run-task
-description: Take one ready task through: clean room → test plan → human review → implement test-first → run gates → commit. Each task starts fresh. Use when project-loop hands you a ready task.
+description: "Take one ready task through: clean room → test plan → human review → implement test-first → run gates → commit. Each task starts fresh. Use when project-loop hands you a ready task."
 ---
+
+## Mode
+
+Check `AGENTS.md` project-profile for `Mode:`. Default is `human`.
+
+- **human** — stop and wait for human to review the TDD plan.
+- **auto** — self-review the TDD plan against the checklist. Log the result. Proceed unless a safety boundary is hit.
 
 ## Guardrails
 
@@ -31,7 +38,23 @@ Write a checklist of test → behavior pairs covering every business rule, accep
 
 Stop. Present the plan. Do not write a line of code.
 
-## 4. Human reviews the plan
+## 4. Review the plan
+
+### auto mode
+
+Run the self-review checklist. Log the result. Fix any issue found, then proceed to implementation.
+
+Self-review checklist:
+- [ ] Every business rule from the task's work order has a matching test→behavior pair.
+- [ ] Every acceptance criterion has a matching test.
+- [ ] Every edge case has a matching test.
+- [ ] No test crosses an off-limits constraint from the work order.
+- [ ] Reject-first: find at least one missing test case. If none found after honest search, note it.
+- [ ] No security boundary, auth, or data-handling test reveals a gap the work order didn't capture. If one does, stop and route back to work-order.
+
+After self-review passes, proceed to implementation.
+
+### human mode
 
 Wait for the human to review. Two outcomes:
 - Human requests changes → revise the plan, present again.

@@ -97,62 +97,13 @@ with open(os.path.join(run_dir, 'auto-grades.json'), 'w') as f:
 
 PYEOF
 
-# ── LLM Grader Prompt ──
+# ── LLM Grader ──
 echo ""
-echo -e "${BOLD}── LLM Grader Prompt ──${NC}"
+echo -e "${BOLD}── LLM Grader (auto via pi) ──${NC}"
 echo ""
 
-cat > /tmp/grade-llm-prompt.py << 'ENDPY'
-import json, sys
-
-assertions_file = sys.argv[1]
-run_dir = sys.argv[2]
-
-with open(assertions_file) as f:
-    data = json.load(f)
-
-llm_assertions = [a for a in data['assertions'] if a.get('grader') == 'llm']
-
-if not llm_assertions:
-    print("All assertions are auto-gradable. No LLM grader needed.")
-else:
-    print("Copy the prompt below and give it to a grader sub-agent.")
-    print()
-    print("--- CUT HERE ---")
-    print()
-    print(f'You are a grader agent. Grade behavioral assertions for the "{data["skill"]}" skill.')
-    print()
-    print('## Files to read')
-    print(f'- Transcript: {run_dir}/transcript.md')
-    print(f'- Output: {run_dir}/output.md')
-    print()
-    print('## Assertions to grade')
-    print()
-    for i, a in enumerate(llm_assertions, 1):
-        print(f'{i}. [{a["id"]}] {a["name"]}')
-        print(f'   {a["check"]}')
-        print()
-    print('## Instructions')
-    print('1. Read the transcript and output files.')
-    print('2. For each assertion, grade PASS or FAIL with one-sentence reason.')
-    print('3. Output as JSON:')
-    print()
-    print('```json')
-    print('{')
-    print(f'  "skill": "{data["skill"]}",')
-    print('  "grades": [')
-    for a in llm_assertions:
-        print(f'    {{"id": "{a["id"]}", "name": "{a["name"]}", "grade": "PASS|FAIL", "reason": "..."}},')
-    print('  ]')
-    print('}')
-    print('```')
-    print()
-    print("--- END PROMPT ---")
-ENDPY
-
-python3 /tmp/grade-llm-prompt.py "$assertions_file" "$run_dir"
+python3 "${project_root}/llm-grader.py" "$skill" "$run_dir"
 
 echo ""
-total_llm=$(python3 -c "import json; d=json.load(open('${assertions_file}')); print(len([a for a in d['assertions'] if a.get('grader')=='llm']))")
-echo -e "${BOLD}Summary:${NC} ${total_llm} assertions need LLM grader."
-echo "Run: zsh eval/aggregate-grade.sh ${skill} ${run_dir} [llm-grades.json]"
+echo -e "${BOLD}Summary:${NC} Run aggregate-grade.sh to combine auto + LLM results."
+echo "Run: zsh eval/aggregate-grade.sh ${skill} ${run_dir}"

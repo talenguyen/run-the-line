@@ -11,7 +11,7 @@ description: Review a task diff against its work order. Check each acceptance bo
 
 ## 1. Check acceptance criteria
 
-Read each acceptance criterion from the task's work order. Verify it against a passing test or inspection check. Record the evidence:
+Read each acceptance criterion from the task file. Cross-reference with `docs/work-order.md` for full business-rules context. Verify each criterion against a passing test or inspection check. Record the evidence:
 
 ```markdown
 - [x] N+1 returns 429  — test: `rate.test.ts:12`
@@ -69,6 +69,7 @@ Check each dimension against the diff. Flag issues with severity:
 | Multiple approaches in one file | Split the task further |
 | Fix touches callers instead of root cause | Reject — ask for root-cause fix |
 | Implementation differs from work order | Request Changes — update work order to match |
+| Implementation differs from plan (different dependency, module boundary, or approach than plan-parts) | Request Changes — update plan & ADR to match, or revert code to planned approach |
 
 ## 4. Sync documentation
 
@@ -76,9 +77,15 @@ If the implementation changed the design or behavior from the original work orde
 - Update the work order file to match the implemented behavior.
 - Update the task file if acceptance criteria changed.
 - Note the change in the review verdict so the human can verify.
-- If the suggestion is a refactor (naming, duplication, structure), create a refactor task in the task list instead of blocking the merge. Set `depends_on: [<current-task>]`.
 
-Do not approve a diff that contradicts the work order without updating the work order first.
+If the implementation diverged from the plan or architecture decisions:
+- Update the implementation plan (plan-parts output) to match the actual design.
+- Update or add architecture decisions if the approach changed.
+- If a new approach was taken without an AD, add one: what was chosen, alternative, why rejected.
+
+If the suggestion is a refactor (naming, duplication, structure), create a refactor task in the task list instead of blocking the merge. Set `depends_on: [<current-task>]`.
+
+Do not approve a diff that contradicts the work order or plan without updating them first. The plan and ADR must reflect the code that is merged — stale docs are a defect.
 
 ## 5. Output format
 
@@ -102,6 +109,11 @@ Use this exact template:
 
 ### What Looks Good
 - <positive observations>
+
+### Plan & ADR Sync
+- [ ] Implementation matches plan-parts dependency graph — no divergence.
+- [ ] Architecture decisions still reflect the implemented approach — no stale ADs.
+- [ ] If diverged: plan updated, ADs updated or added. Note changes:
 
 ### AC Verification
 - [x] <criterion> — test: <file:line>
@@ -149,6 +161,7 @@ Update the project-loop ledger. When a task reaches `done`, check if it unblocks
 - All four review dimensions (Security, Correctness, Performance, Maintainability) are checked.
 - Critical issues are flagged with file and line references.
 - Diff shape analysis found no config tampering, unexplained dependencies, or missing tests.
+- **Plan & ADR sync:** Implementation matches plan-parts dependency graph and architecture decisions. If diverged, plan and ADR are updated. Paste the sync check.
 - Gates are green. Paste the command output or CI link.
 - Verdict is set: Approve, Request Changes, or Needs Discussion.
 - If implementation diverged from work order, the work order and task file are updated to match.

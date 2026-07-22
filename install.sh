@@ -11,17 +11,15 @@
 #   1. <!-- run-the-line:start/end --> — rules (replaced on upgrade)
 #   2. <!-- project-profile:start/end --> — state (preserved on upgrade)
 #
-# All skill paths are rewritten from skills/xxx to
-# .agents/skills/run-the-line/skills/xxx so the agent can resolve them
-# from the project root.  Never overwrites the user's own AGENTS.md prose
-# or any docs/ content.
+# Skills now reference each other by name, not path — no path rewriting needed.
+# Never overwrites the user's own AGENTS.md prose or any docs/ content.
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
 TARGET="${1:-}"
 
 if [ -z "$TARGET" ] || [ "$TARGET" = "-h" ] || [ "$TARGET" = "--help" ]; then
-  sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 fi
 if [ ! -d "$TARGET" ]; then
@@ -37,7 +35,6 @@ fi
 # Where the skills live inside the target project
 SKILLS_HOME=".agents/skills/run-the-line"
 INSTALL="$TARGET/$SKILLS_HOME"
-SKILLS_PREFIX="$SKILLS_HOME/skills"  # e.g. .agents/skills/run-the-line/skills
 
 # --- helpers -----------------------------------------------------------
 
@@ -51,74 +48,37 @@ extract_profile() {
   fi
 }
 
-# Rewrite skills/ paths to the installed location (only when preceded by backtick or space)
-rewrite_paths() {
-  sed -e "s|\`skills/|\`.agents/skills/run-the-line/skills/|g" \
-      -e "s| skills/| .agents/skills/run-the-line/skills/|g"
-}
-
 echo "Installing Run‑the‑Line skills into: $TARGET"
 echo "  (skills home: $SKILLS_HOME)"
 
-# 1) skills — copy each skill directory, rewriting cross-references
+# 1) skills — copy each skill directory verbatim (no path rewriting needed)
 rm -rf "$INSTALL/skills"
-mkdir -p "$INSTALL/skills"
-
-for skill_dir in "$SRC"/skills/*/; do
-  skill_name="$(basename "$skill_dir")"
-  mkdir -p "$INSTALL/skills/$skill_name"
-
-  # Copy SKILL.md, rewriting skills/ paths
-  if [ -f "$skill_dir/SKILL.md" ]; then
-    rewrite_paths < "$skill_dir/SKILL.md" > "$INSTALL/skills/$skill_name/SKILL.md"
-  fi
-
-  # Copy LICENSE.txt verbatim
-  [ -f "$skill_dir/LICENSE.txt" ] && cp "$skill_dir/LICENSE.txt" "$INSTALL/skills/$skill_name/"
-
-  # Copy reference/ directory — these files may contain skills/ paths too
-  if [ -d "$skill_dir/reference" ]; then
-    mkdir -p "$INSTALL/skills/$skill_name/reference"
-    for ref in "$skill_dir"/reference/*; do
-      [ -e "$ref" ] || continue
-      # Only rewrite .md files; copy binaries/scripts verbatim
-      case "$ref" in
-        *.md) rewrite_paths < "$ref" > "$INSTALL/skills/$skill_name/reference/$(basename "$ref")" ;;
-        *)    cp "$ref" "$INSTALL/skills/$skill_name/reference/" ;;
-      esac
-    done
-  fi
-done
+mkdir -p "$INSTALL"
+cp -R "$SRC/skills" "$INSTALL/"
 echo "  ✓ skills/ ($(find "$INSTALL/skills" -name 'SKILL.md' | wc -l | tr -d ' ') skills)"
 
-# 2) tools — copy and rewrite paths
+# 2) tools — copy verbatim
 rm -rf "$INSTALL/tools"
-mkdir -p "$INSTALL/tools"
-for f in "$SRC"/tools/*; do
-  [ -e "$f" ] || continue
-  # check-line.sh needs path rewriting — it validates skills/ dir
-  if [ "$(basename "$f")" = "check-line.sh" ] || [ "$(basename "$f")" = "check-line.test.sh" ]; then
-    rewrite_paths < "$f" > "$INSTALL/tools/$(basename "$f")"
-  else
-    cp "$f" "$INSTALL/tools/"
-  fi
-  if [ -x "$f" ]; then
-    chmod +x "$INSTALL/tools/$(basename "$f")"
-  fi
-done
+cp -R "$SRC/tools" "$INSTALL/"
 echo "  ✓ tools/ (check-line.sh + test)"
 
-# 3) docs/tutorial-python.md — copy with path rewriting
+# 3) docs/tutorial-python.md
 mkdir -p "$INSTALL/docs"
 if [ -f "$SRC/docs/tutorial-python.md" ]; then
-  rewrite_paths < "$SRC/docs/tutorial-python.md" > "$INSTALL/docs/tutorial-python.md"
+  cp "$SRC/docs/tutorial-python.md" "$INSTALL/docs/tutorial-python.md"
   echo "  ✓ docs/tutorial-python.md"
 fi
 
-# 4) README.md — copy the user guide with path rewriting
+# 4) README.md — methodology + install guide
+if [ -f "$SRC/README.md" ]; then
+  cp "$SRC/README.md" "$INSTALL/README.md"
+  echo "  ✓ README.md (methodology + install guide)"
+fi
+
+# 4b) README.skills.md — user guide reference
 if [ -f "$SRC/README.skills.md" ]; then
-  rewrite_paths < "$SRC/README.skills.md" > "$INSTALL/README.md"
-  echo "  ✓ README.md (user guide)"
+  cp "$SRC/README.skills.md" "$INSTALL/README.skills.md"
+  echo "  ✓ README.skills.md (user guide)"
 fi
 
 # 5) Project-level docs scaffold
@@ -135,7 +95,7 @@ if [ ! -f "$TARGET/docs/field-returns.md" ]; then
 
 Station 5 log. One entry per defect that escaped past review or into production; name the
 station that should have caught it and the upstream check you added. See
-\`${SKILLS_PREFIX}/field-return/SKILL.md\` for the procedure.
+\`${SKILLS_HOME}/skills/field-return/SKILL.md\` for the procedure.
 
 ## Metrics
 Reviewed at 30 / 60 / 90 days. Hook-bypass target is zero.
@@ -156,17 +116,16 @@ else
 fi
 
 # 7) AGENTS.md — inject rules block + project-profile block at project root
-#    Write the rules block to a temp file (awk can't handle multi-line -v args).
 _rules_tmp="${TMPDIR:-/tmp}/.rtl-rules.$$"
 awk '
   /<!-- run-the-line:start -->/ && s==0 { print; s=1; next }
   /<!-- run-the-line:end -->/ && s==1 { print; s=0; next }
   s==1 { print }
-' "$SRC/AGENTS.md" | rewrite_paths > "$_rules_tmp"
+' "$SRC/AGENTS.md" > "$_rules_tmp"
 
 if [ ! -f "$TARGET/AGENTS.md" ]; then
-  # First install: write the full source AGENTS.md with rewritten paths
-  rewrite_paths < "$SRC/AGENTS.md" > "$TARGET/AGENTS.md"
+  # First install: write the full source AGENTS.md
+  cp "$SRC/AGENTS.md" "$TARGET/AGENTS.md"
   echo "  ✓ $TARGET/AGENTS.md (created with rules + project profile)"
 elif grep -q '<!-- run-the-line:start -->' "$TARGET/AGENTS.md"; then
   # Reinstall: replace rules block, preserve project-profile block, keep user prose
@@ -198,10 +157,10 @@ echo "Verifying installed line..."
 if (cd "$INSTALL" && bash tools/check-line.sh); then
   echo
   echo "Done.  Next steps in the target repo:"
-  echo "  1. Load $SKILLS_PREFIX/setup-line/SKILL.md — confirm isolation + install hooks."
-  echo "  2. Load $SKILLS_PREFIX/work-order/SKILL.md to start the first work order."
-  echo "  (reference: $SKILLS_HOME/docs/tutorial-python.md for a full walkthrough.)"
-  echo "  (user guide: $SKILLS_HOME/README.md)"
+  echo "  1. Load setup-line — confirm isolation + install hooks."
+  echo "  2. Load work-order to start the first work order."
+  echo "  (tutorial: $SKILLS_HOME/docs/tutorial-python.md)"
+  echo "  (methodology: $SKILLS_HOME/README.md)"
 else
   echo "warning: self-check did not pass — inspect the output above." >&2
   exit 1

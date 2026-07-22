@@ -141,7 +141,7 @@ assert nonzero "missing tutorial fails" "tutorial-python.md"; rm -rf "$f"
 
 # === Case 13 — dangling cross-reference ===
 f="$(make_fixture)"
-printf '\nSee skills/ghost-skill/SKILL.md for more.\n' >> "$f/skills/setup-line/SKILL.md"
+printf '\nProceed to `ghost-skill`.\n' >> "$f/skills/setup-line/SKILL.md"
 run "$f"; assert nonzero "dangling cross-ref fails" "ghost-skill"; rm -rf "$f"
 
 # === Case 14 — missing relative reference file ===

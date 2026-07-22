@@ -1,22 +1,39 @@
 # Skill Optimization Methodology
 
-Inspired by [karpathy/autoresearch](https://github.com/karpathy/autoresearch) — systematic experiment loop to maximize skill quality.
+Inspired by [karpathy/autoresearch](https://github.com/karpathy/autoresearch) and [OpenAI's Agent Improvement Loop](https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop) — systematic experiment loop to maximize skill quality.
 
 ## Core Principle
 
 One metric. One change per experiment. Keep what works, discard what doesn't. Never stop.
 
-## The Metric
+## The Metrics
+
+### Static score (skill file quality)
 
 ```bash
 zsh eval/score.sh
 ```
 
-Read the `TOTAL (auto)` line. Higher is better. Target: as close to 85/85 as possible.
+Read the `TOTAL (auto)` line. Measures intra-skill quality (actionability, structure), cross-skill coherence (chain continuity, term consistency), and execution reliability (checkpoints, evidence). Target: 85/85.
 
-Baseline: **63/85** (committed at `e2ff792`).
+Baseline: **63/85** → Current: **85/85** (14 experiments).
 
-## The Experiment Loop
+### Behavioral score (agent output quality)
+
+```bash
+zsh eval/grade.sh <skill> <run-dir>
+zsh eval/aggregate-grade.sh <skill> <run-dir>
+```
+
+Runs an agent with the skill, then grades the output against assertions in `eval/assertions/<skill>.json`. Two grader types:
+- **auto**: shell commands (grep, test, awk) — fast, deterministic
+- **llm**: pi grades the output against a rubric — automatic via `llm-grader.py`
+
+Combined score in `behavioral-results.json`. Target: 100%.
+
+## Experiment Loops
+
+### Static loop (human edits SKILL.md)
 
 ```
 LOOP:
@@ -31,6 +48,35 @@ LOOP:
   7. Log the result to experiments.tsv
   8. Repeat. DO NOT STOP. DO NOT ASK PERMISSION TO CONTINUE.
 ```
+
+### Behavioral loop — human mode (human edits, script grades + verifies)
+
+```bash
+zsh eval/optimize-loop.sh <skill>
+```
+
+1. Runs agent with skill + test prompt (`pi-runner.sh`)
+2. Grades output: auto checks + LLM grader via pi (`grade.sh` → `llm-grader.py`)
+3. Aggregates results (`aggregate-grade.sh`)
+4. Shows failing assertions. **Human edits SKILL.md. Press Enter.**
+5. Verifies static score didn't regress (`score.sh`)
+6. Re-runs behavioral eval, compares score
+7. Score ↑ → commit. Score ↓ → revert.
+8. Repeats until all assertions pass or max iterations.
+
+### Behavioral loop — auto mode (pi edits, fully autonomous)
+
+```bash
+zsh eval/optimize-loop.sh <skill> --auto
+```
+
+Same as human mode, but step 4 replaces the human: `skill-fixer.py --via-pi` sends failing assertions + current SKILL.md to pi, which returns a corrected version. No human in the loop.
+
+Auto mode still stops if:
+- Static score regresses
+- Skill fixer produces empty output
+- No improvement for 3 consecutive iterations
+- Safety boundary hit (edits R&D items, auth, data handling)
 
 ## Logging Format
 
@@ -71,10 +117,24 @@ Read the full SKILL.md file before making any change. Understand existing patter
 - If you can pass a check by DELETING text instead of adding, do that.
 - Every line in "Done when" must be verifiable by a stranger with no context.
 
-### Never edit these files
+### Eval Toolchain
+
+| Tool | What it does |
+|------|-------------|
+| `score.sh` | Static analysis of SKILL.md files — 17 criteria, 85 auto points |
+| `grade.sh` | Behavioral grading — auto checks + calls `llm-grader.py` for LLM assertions |
+| `llm-grader.py` | Calls pi to grade LLM assertions against transcript + output. Zero API key. |
+| `aggregate-grade.sh` | Combines auto + LLM grades into `behavioral-results.json` |
+| `skill-fixer.py` | Sends failing assertions + SKILL.md to pi, returns corrected version |
+| `pi-runner.sh` | Runs pi with a skill file as system prompt, captures transcript + output |
+| `optimize-loop.sh` | Full closed loop: run → grade → fix → verify → commit → repeat |
+| `experiments.tsv` | Log of all static-score experiments with deltas |
+
+## Never edit these files
 
 - `eval/RUBRIC.md` — the rubric is the ground truth
-- `eval/score.sh` — the scoring script is the judge
+- `eval/score.sh` — the static scoring script is the judge
+- `eval/assertions/*.json` — the behavioral assertions are the ground truth
 - `AGENTS.md` — the rules are upstream of the skills
 
 Only edit files under `skills/*/SKILL.md`.
@@ -90,26 +150,16 @@ Never stop to ask "should I continue?".
 
 ## Priority Order
 
-Run experiments in this order (sorted by expected point gain):
+Static score is maxed (85/85). Current priority: behavioral assertions.
 
-| Priority | Experiment | Skill | Failing Check | Expected Δ |
-|----------|-----------|-------|---------------|------------|
-| 1 | Add `## Done when` | work-order | A5 | +5 |
-| 2 | Add `## Done when` | plan-parts | A5 | +5 |
-| 3 | Add `## Done when` | make-tasks | A5 | +5 |
-| 4 | Add `## Done when` | project-loop | A5 | +5 |
-| 5 | Add `## Done when` | inspect | A5 | +5 |
-| 6 | Add `## Done when` | field-return | A5 | +5 |
-| 7 | Add `Proceed to skills/work-order/SKILL.md` | setup-line | B1, B2 | +2 |
-| 8 | Rename "artifact" in one file | run-task or field-return | B3 | +3 |
-| 9 | Add evidence requirement (paste output) | setup-line | C2 | +7 |
-| 10 | Add evidence requirement (paste output) | inspect | C2 | +7 |
-| 11 | Move Guardrails before Procedure | work-order | A3 | +5 |
-| 12 | Improve imperative ratio | inspect | A1 | +5 |
-| 13 | Improve imperative ratio | make-tasks | A1 | +5 |
-| 14 | Improve imperative ratio | plan-parts | A1 | +5 |
-| 15 | Add error recovery guidance | plan-parts | A6 | WARN→PASS |
-| 16 | Add Guardrails sections | all skills | A3 | WARN→PASS |
+Run `zsh eval/optimize-loop.sh <skill>` to see failing behavioral assertions for a skill.
+Run `zsh eval/optimize-loop.sh <skill> --auto` for fully autonomous improvement.
+
+### Historical static experiments (all completed)
+
+| Priority | Experiment | Skill | Failing Check | Result |
+|----------|-----------|-------|---------------|--------|
+| 1-16 | All 14 experiments | all skills | A1-A6, B1-B3, C1-C3 | 63→85 ✅ |
 
 ## How to Write a Good "Done when" Section
 

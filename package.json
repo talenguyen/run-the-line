@@ -15,8 +15,12 @@
     "pipeline",
     "code-quality",
     "pre-commit",
-    "skills"
+    "skills",
+    "pi-package"
   ],
+  "pi": {
+    "skills": ["./skills"]
+  },
   "files": [
     "AGENTS.md",
     "harness.md",

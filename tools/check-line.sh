@@ -136,25 +136,21 @@ done
 [ -f "$ROOT/docs/tutorial-python.md" ] || fail "docs/tutorial-python.md not found at $ROOT/docs/"
 
 # --- check 5: cross-references in SKILL.md files resolve ---------------
-# Two forms after install rewriting:
-#   a) .agents/skills/run-the-line/skills/<name>/SKILL.md  (absolute from project root)
+# Two forms:
+#   a) Name-based: Proceed to `xxx` or proceed to `xxx` (skill name)
 #   b) reference/xxx.md  (relative within this skill's directory)
-# Also support legacy skills/ prefix (source repo)
 for skill_name in $actual_skill_dirs; do
   smd="$SKILLS_DIR/$skill_name/SKILL.md"
   [ ! -f "$smd" ] && continue
 
-  # Cross-refs to other skills: match patterns like
-  #   skills/xxx/SKILL.md  or  .agents/skills/xxx/skills/xxx/SKILL.md
-  xrefs="$(grep -oE '(skills/|\.agents/skills/[a-z0-9-]+/skills/)[-a-zA-Z0-9/]+\.md' "$smd" 2>/dev/null | sort -u)"
+  # Name-based cross-refs: match "Proceed to `skill-name`." (case-insensitive)
+  xrefs="$(grep -oiE '[Pp]roceed to `[-a-z0-9]+`' "$smd" 2>/dev/null | sed 's/.*`\([^`]*\)`.*/\1/' | sort -u)"
   if [ -n "$xrefs" ]; then
     while IFS= read -r ref; do
       [ -z "$ref" ] && continue
-
-      # Normalize: strip the install prefix to get a relative skills/xxx path
-      normalized="$(printf '%s' "$ref" | sed 's|^\.agents/skills/[a-z0-9-]*/||')"
-      if [ ! -f "$ROOT/$normalized" ]; then
-        fail "skills/$skill_name/SKILL.md has a dangling cross-reference to $ref"
+      # Verify the referenced skill exists in skills/ directory
+      if ! printf '%s\n' "$actual_skill_dirs" | grep -qx "$ref"; then
+        fail "skills/$skill_name/SKILL.md references '$ref' but no such skill exists"
       fi
     done <<REFEOF
 $xrefs

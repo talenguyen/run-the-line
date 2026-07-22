@@ -3,6 +3,13 @@ name: make-tasks
 description: Create one task artifact per part (GitHub issue or docs/tasks/*.md file) with work order, dependencies, and status. Stop for human approval before any implementation. Use after the implementation plan is confirmed.
 ---
 
+## Mode
+
+Check `AGENTS.md` project-profile for `Mode:`. Default is `human`.
+
+- **human** — stop and wait for human approval.
+- **auto** — run the self-review checklist. Log the result. Proceed unless a safety boundary is hit.
+
 ## Guardrails
 
 - Never create tasks without verifying the dependency graph is acyclic.
@@ -35,6 +42,8 @@ title: <short objective>
 depends_on: []
 status: todo
 branch: feat/<slug>
+source: docs/work-order.md
+plan: docs/plan.md
 ---
 
 # Work Order: <part name>
@@ -77,12 +86,28 @@ Check for one missing case before presenting. It can be a missing task, a missin
 - Remove any over-declared dependency the task does not consume.
 - Verify dep coverage at symbol level for each task. Show the mapping.
 - Find and add one missing case via reject-first. State what was added.
-- Stop for human approval. Paste their approval.
+- **human mode:** Stop for human approval. Paste their approval.
+- **auto mode:** Self-review checklist passed. Paste the completed checklist.
 
 ## Stop for approval — task list
+
+### auto mode
+
+Run the self-review checklist. Log the result. Do not stop unless a safety boundary is hit.
+
+Self-review checklist:
+- [ ] One task per part. List all task files or issue numbers.
+- [ ] Dependency graph has no cycles. Run the check.
+- [ ] Every `depends_on` id references an existing task.
+- [ ] Dep coverage at symbol level verified for each task. No missing producers, no over-declared deps.
+- [ ] Reject-first found and added at least one missing case (or honest search yielded none).
+
+After self-review passes, proceed to `project-loop`.
+
+### human mode
 
 Present the task list, the dependency graph, and the reject-first finding. Stop:
 
 > "Created N tasks. Ready: {list}. Blocked: {list}. Reject-first added: {case}. Approve?"
 
-After approval, proceed to `skills/project-loop/SKILL.md`.
+After approval, proceed to `project-loop`.

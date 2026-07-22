@@ -126,4 +126,11 @@ print(f'  Results saved to: {results_file}')
 print('============================================')
 ENDPY
 
+# Auto-detect llm-grades.json in run_dir if not explicitly provided
+if [ -z "${llm_grades_file:-}" ]; then
+  if [ -f "${run_dir}/llm-grades.json" ]; then
+    llm_grades_file="${run_dir}/llm-grades.json"
+  fi
+fi
+
 python3 /tmp/aggregate-grade.py "$assertions_file" "$run_dir" "${llm_grades_file:-}" "$project_root"

@@ -205,7 +205,12 @@ score_cross() {
 
   for skill in setup-line work-order plan-parts make-tasks project-loop run-task inspect field-return; do
     local file="skills/${skill}/SKILL.md"
+    # Try old path format first, then new agentskills format
     local ref=$(grep -oE 'skills/[a-z-]+/SKILL\.md' "$file" 2>/dev/null | head -1 | sed 's|skills/||;s|/SKILL\.md||')
+    if [ -z "$ref" ]; then
+      # New format: "Proceed to \`<name>\`" or "Proceed to '<name>'" or "Proceed to \"<name>\""
+      ref=$(grep -i 'proceed to' "$file" 2>/dev/null | head -1 | grep -oE '\b[a-z][a-z-]*[a-z]\b' | grep -v 'proceed\|to\|skills\|the\|next' | tail -1 || true)
+    fi
     eval "NEXT_${skill//-/_}=\"${ref:-}\""
   done
 
@@ -223,7 +228,7 @@ score_cross() {
       _fail "B1: $skill → '$actual' (expected '$expected')" "Fix chain reference"
       return 1
     else
-      _fail "B1: $skill → NO CHAIN (expected '$expected')" "Add 'Proceed to skills/$expected/SKILL.md'"
+      _fail "B1: $skill → NO CHAIN (expected '$expected')" "Add 'Proceed to \`$expected\`' or 'Proceed to skills/$expected/SKILL.md'"
       return 1
     fi
   }
@@ -234,9 +239,9 @@ score_cross() {
   check_chain "plan-parts" "make-tasks" "NEXT_plan_parts" && chain_ok=$((chain_ok+1)) || chain_bad=$((chain_bad+1))
   check_chain "make-tasks" "project-loop" "NEXT_make_tasks" && chain_ok=$((chain_ok+1)) || chain_bad=$((chain_bad+1))
 
-  # project-loop: delegates to run-task AND inspect
+  # project-loop: delegates to run-task AND inspect (path or name-based)
   local pl_file="skills/project-loop/SKILL.md"
-  if has_match 'run-task/SKILL' "$pl_file" && has_match 'inspect/SKILL' "$pl_file"; then
+  if { grep -qE 'run-task' "$pl_file" && grep -qE 'inspect' "$pl_file"; }; then
     _pass "B1: project-loop delegates to run-task + inspect"
     chain_ok=$((chain_ok+1))
   else
@@ -266,11 +271,11 @@ score_cross() {
 
   # field-return: should chain to work-order
   local fr_file="skills/field-return/SKILL.md"
-  if has_match 'skills/work-order|normal line|route the fix' "$fr_file"; then
+  if has_match 'skills/work-order|normal line|route the fix|work-order' "$fr_file"; then
     _pass "B1: field-return — chains back to line"
     chain_ok=$((chain_ok+1))
   else
-    _warn "B1: field-return — no explicit chain back" "Specify: 'Proceed to skills/work-order/SKILL.md'"
+    _warn "B1: field-return — no explicit chain back" "Specify: 'Proceed to \`work-order\`' or 'Proceed to skills/work-order/SKILL.md'"
     chain_bad=$((chain_bad+1))
   fi
 
@@ -286,16 +291,16 @@ score_cross() {
 
   for skill in setup-line work-order plan-parts make-tasks; do
     local f="skills/${skill}/SKILL.md"
-    if has_match 'proceed to .skills/' "$f"; then
-      _pass "B2: $skill — explicit 'proceed to skills/X'"
+    if has_match 'proceed to .skills/|Proceed to' "$f"; then
+      _pass "B2: $skill — explicit handoff to next skill"
       handoff_ok=$((handoff_ok+1))
     else
-      _fail "B2: $skill — no explicit handoff" "Add 'Proceed to skills/X/SKILL.md'"
+      _fail "B2: $skill — no explicit handoff" "Add 'Proceed to \`next-skill\`' or 'Proceed to skills/next/SKILL.md'"
       handoff_bad=$((handoff_bad+1))
     fi
   done
 
-  if { has_match 'Load .skills/' "$pl_file" || has_match 'Spawn a sub-agent' "$pl_file"; } && has_match 'inspect/SKILL' "$pl_file"; then
+  if { has_match 'Load .skills/|Load skill|Spawn a sub-agent|subagent' "$pl_file"; } && { has_match 'inspect/SKILL|inspect' "$pl_file"; }; then
     _pass "B2: project-loop — delegates to run-task + inspect"
     handoff_ok=$((handoff_ok+1))
   else
@@ -456,6 +461,9 @@ main() {
     local dw="✗"
     has_match '^## Done when' "$file" && dw="✓"
     local ref=$(grep -oE 'skills/[a-z-]+/SKILL\.md' "$file" 2>/dev/null | head -1 | sed 's|skills/||;s|/SKILL\.md||')
+    if [ -z "$ref" ]; then
+      ref=$(grep -i 'proceed to' "$file" 2>/dev/null | head -1 | grep -oE '\b[a-z][a-z-]*[a-z]\b' | grep -v 'proceed\|to\|skills\|the\|next' | tail -1 || true)
+    fi
     ref=${ref:-"—"}
     printf "  %-16s  DoneWhen=%s  Next=%s\n" "$skill" "$dw" "$ref"
   done

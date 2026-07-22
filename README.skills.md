@@ -6,10 +6,12 @@ AI coding skills that take you from a vague feature ask → merged code through 
 
 ### Start the line
 
+Read `.agents/skills/run-the-line/README.md` for the methodology behind Run the Line.
+
 Ask your agent to load the first skill:
 
 ```
-Read .agents/skills/run-the-line/skills/setup-line/SKILL.md
+Load setup-line
 ```
 
 Each skill chains to the next — the agent will know which one to load after completing each station.

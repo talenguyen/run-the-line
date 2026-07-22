@@ -12,7 +12,8 @@ Usage:
 Uses the same provider as pi (checks PI_PROVIDER env or defaults to anthropic).
 Set ANTHROPIC_API_KEY or OPENAI_API_KEY.
 """
-import argparse, json, os, sys
+import argparse, json, os, subprocess, sys
+
 
 def load_file(path):
     with open(path) as f:
@@ -80,7 +81,22 @@ def extract_skill(text):
     """
     lines = text.split('\n')
     
-    # Method 1: Find ```markdown ... ``` block
+    # Method 1: Find ````markdown ... ```` block (4 backticks)
+    in_block = False
+    block_lines = []
+    for line in lines:
+        if line.strip().startswith('````markdown') or line.strip().startswith('````md'):
+            in_block = True
+            continue
+        if in_block and line.strip() == '````':
+            break
+        if in_block:
+            block_lines.append(line)
+    
+    if block_lines and block_lines[0].strip() == '---':
+        return '\n'.join(block_lines)
+    
+    # Method 2: Find ```markdown ... ``` block (3 backticks)
     in_block = False
     block_lines = []
     for line in lines:
@@ -95,7 +111,7 @@ def extract_skill(text):
     if block_lines and block_lines[0].strip() == '---':
         return '\n'.join(block_lines)
     
-    # Method 2: Find ``` ... ``` block
+    # Method 3: Find ``` ... ``` block
     in_block = False
     block_lines = []
     for line in lines:
@@ -152,9 +168,9 @@ FAILING ASSERTIONS:
 {failing_text}
 
 CURRENT SKILL.md:
-```markdown
+````markdown
 {skill_content}
-```
+````
 
 RULES:
 1. Make MINIMAL changes — only what's needed to fix the failures above.
@@ -163,13 +179,30 @@ RULES:
 4. If an assertion fails because of missing content, add only what's needed.
 5. Do NOT change the YAML frontmatter name or description unless directly relevant.
 
-Output the COMPLETE corrected SKILL.md inside a ```markdown code block."""
+Output the COMPLETE corrected SKILL.md inside a ````markdown code block (4 backticks). The SKILL.md itself may contain 3-backtick fences, so use exactly 4 backticks for the outer wrapper."""
     
-    print("\nSending to LLM...")
-    system = "You are an expert at writing SKILL.md files for AI coding agents. Output only the corrected file content inside a ```markdown block."
-    
-    response = call_llm(system, prompt)
-    
+    via_pi = getattr(args, 'via_pi', False)
+
+    if via_pi:
+        print("\nSending to pi...")
+        pi = os.environ.get("PI", "pi")
+        full_prompt = f"""You are an expert at writing SKILL.md files for AI coding agents. Output the corrected file inside a ````markdown block (4 backticks). The content may contain 3-backtick fences so the outer wrapper must use 4.
+
+{prompt}"""
+        result = subprocess.run(
+            [pi, "--print", full_prompt],
+            capture_output=True, text=True, timeout=300,
+        )
+        if result.returncode != 0:
+            print(f"pi exited with code {result.returncode}")
+            print(f"stderr: {result.stderr[:500]}")
+            sys.exit(1)
+        response = result.stdout.strip()
+    else:
+        print("\nSending to LLM...")
+        system = "You are an expert at writing SKILL.md files for AI coding agents. Output only the corrected file content inside a ```markdown block."
+        response = call_llm(system, prompt)
+
     # Extract clean SKILL.md
     fixed = extract_skill(response)
     
@@ -193,6 +226,7 @@ def main():
     fix_parser.add_argument("--skill", required=True)
     fix_parser.add_argument("--results", required=True)
     fix_parser.add_argument("--output", required=True)
+    fix_parser.add_argument("--via-pi", action="store_true", default=False)
     
     args = parser.parse_args()
     

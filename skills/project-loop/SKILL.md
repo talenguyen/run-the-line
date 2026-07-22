@@ -3,6 +3,13 @@ name: project-loop
 description: Drive all tasks to done. Compute the ready set, pick the next task by dependency order, delegate to run-task then inspect, update status on merge, repeat. Use after the task list is approved.
 ---
 
+## Setup
+
+This skill delegates to sub-agents. Before running, ensure your platform has sub-agents configured:
+
+- **pi:** `.pi/agents/run-task.md` and `inspect.md` must exist. The `subagent` tool spawns them by name.
+- **Other platforms:** Use your platform's equivalent task-delegation mechanism.
+
 ## Guardrails
 
 - Never run tasks in parallel — one at a time, even when the graph permits it.
@@ -37,19 +44,23 @@ Pick one task from the ready set. If multiple are ready, pick any — run them o
 
 Spawn a sub-agent for the task. Seed it with only:
 - The task file (`docs/tasks/<id>-<slug>.md`)
-- The skill file (`../run-task/SKILL.md` for feature tasks, `../refactor/SKILL.md` for refactor tasks)
+- Load skill `run-task` (for feature tasks) or `refactor` (for refactor tasks)
 - The code the task touches
 
-Wait for the sub-agent to finish. Read its output. Update the ledger.
+**pi:** Use the `subagent` tool with `agentScope: "both"` and `confirmProjectAgents: false`: `subagent(agent: "run-task", task: "<task file path + context>", agentScope: "both", confirmProjectAgents: false)`.
+
+Wait for the sub-agent to finish. Read its output (branch, commit hash, status). Update the ledger.
 
 ## 5. Inspect and merge
 
 Spawn a sub-agent for inspection. Seed it with only:
 - The task file
 - The diff (branch or PR URL)
-- The skill file (`../inspect/SKILL.md`)
+- Load skill `inspect`
 
-Wait for the sub-agent to finish. Read its output. If approved, merge. Update the ledger.
+**pi:** Use the `subagent` tool with `agentScope: "both"` and `confirmProjectAgents: false`: `subagent(agent: "inspect", task: "<task id + branch>", agentScope: "both", confirmProjectAgents: false)`.
+
+Wait for the sub-agent to finish. Read its output (verdict, summary). If approved, merge. Update the ledger.
 
 If the inspection created refactor tasks, add them to the ready set with `depends_on: [<merged-task>]`.
 

@@ -9,7 +9,7 @@
 # 5. Keep (commit) if better, revert if not
 # 6. Repeat until all assertions pass or max iterations
 #
-# Usage: zsh eval/optimize-loop.sh <skill> [--max-iters N] [--target-score N]
+# Usage: zsh eval/optimize-loop.sh <skill> [--auto] [--max-iters=N] [--target-score=N]
 #=============================================================================
 set +u
 PI="${PI:-pi}"
@@ -20,11 +20,26 @@ TARGET_SCORE="${TARGET_SCORE:-100}"
 GREEN='\033[0;32m'; RED='\033[0;31m'; YELLOW='\033[0;33m'
 BOLD='\033[1m'; NC='\033[0m'
 
-skill="${1:-}"
-[ -z "$skill" ] && { echo "Usage: zsh eval/optimize-loop.sh <skill>"; exit 1; }
+AUTO_MODE="${AUTO_MODE:-0}"
+
+# Parse flags
+skill=""
+for arg in "$@"; do
+  case "$arg" in
+    --auto) AUTO_MODE=1 ;;
+    --max-iters=*) MAX_ITERS="${arg#*=}" ;;
+    --target-score=*) TARGET_SCORE="${arg#*=}" ;;
+    *) [ -z "$skill" ] && skill="$arg" ;;
+  esac
+done
+
+[ -z "$skill" ] && { echo "Usage: zsh eval/optimize-loop.sh <skill> [--auto] [--max-iters=N] [--target-score=N]"; exit 1; }
 
 skill_file="${SKILLS_DIR}/${skill}/SKILL.md"
 [ ! -f "$skill_file" ] && { echo "Skill not found: $skill_file"; exit 1; }
+
+# Resolve project root (parent of eval/)
+project_root=$(cd "$(dirname "$0")" && pwd)
 
 prompt_file="eval/test-prompts/${skill}.md"
 answers_file="eval/test-prompts/${skill}-answers.txt"
@@ -72,7 +87,7 @@ get_behavioral_score() {
     python3 -c "
 import json
 d = json.load(open('$results_file'))
-print(d.get('auto_score_pct', 0))
+print(d.get('score_pct', d.get('auto_score_pct', 0)))
 " 2>/dev/null || echo "0"
   else
     echo "0"
@@ -150,16 +165,44 @@ for iter in $(seq 1 $MAX_ITERS); do
   # Save backup for potential revert
   cp "$skill_file" "${skill_file}.bak"
   prev_lines=$(wc -l < "$skill_file" 2>/dev/null || echo 9999)
-  
-  echo -e " ${YELLOW}>>> Fix these in ${skill_file} now. Press Enter when done.${NC}"
-  read -r _
 
-  # Check if file actually changed
-  if [ ! -f "${skill_file}.bak" ] || diff -q "$skill_file" "${skill_file}.bak" > /dev/null 2>&1; then
-    echo -e "  ${YELLOW}No changes detected. Skipping iteration.${NC}"
-    continue
+  if [ "$AUTO_MODE" -eq 1 ]; then
+    # Auto-fix using skill-fixer.py via pi
+    local results_file="${run_dir}/iter-${latest}/behavioral-results.json"
+
+    if [ ! -f "$results_file" ]; then
+      echo -e "  ${YELLOW}No behavioral results to fix from. Skipping.${NC}"
+      continue
+    fi
+
+    echo -e "  ${BOLD}Auto-fixing with pi...${NC}"
+    local fixed_file="${skill_file}.fixed"
+    python3 "${project_root}/skill-fixer.py" fix \
+      --skill "$skill_file" \
+      --results "$results_file" \
+      --output "$fixed_file" \
+      --via-pi 2>&1 | tail -5
+
+    if [ ! -f "$fixed_file" ] || [ ! -s "$fixed_file" ]; then
+      echo -e "  ${RED}Skill fixer produced empty output. Skipping.${NC}"
+      rm -f "$fixed_file"
+      continue
+    fi
+
+    # Replace the skill file with the fixed version
+    mv "$fixed_file" "$skill_file"
+    echo -e "  ${GREEN}Auto-fix applied.${NC}"
+  else
+    echo -e " ${YELLOW}>>> Fix these in ${skill_file} now. Press Enter when done.${NC}"
+    read -r _
+
+    # Check if file actually changed
+    if [ ! -f "${skill_file}.bak" ] || diff -q "$skill_file" "${skill_file}.bak" > /dev/null 2>&1; then
+      echo -e "  ${YELLOW}No changes detected. Skipping iteration.${NC}"
+      continue
+    fi
+    echo -e "  ${GREEN}Changes detected.${NC}"
   fi
-  echo -e "  ${GREEN}Changes detected.${NC}"
 
   # Verify static score didn't regress
   static_after=$(get_static_score)
