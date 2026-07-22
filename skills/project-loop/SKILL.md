@@ -42,9 +42,8 @@ Pick one task from the ready set. If multiple are ready, pick any — run them o
 
 ## 4. Run the task
 
-Spawn a sub-agent for the task. Seed it with only:
+Spawn a sub-agent for the task. Output: "Loading `skills/run-task/SKILL.md` for task <id>." Seed the sub-agent with:
 - The task file (`docs/tasks/<id>-<slug>.md`)
-- Load skill `run-task` (for feature tasks) or `refactor` (for refactor tasks)
 - The code the task touches
 
 **pi:** Use the `subagent` tool with `agentScope: "both"` and `confirmProjectAgents: false`: `subagent(agent: "run-task", task: "<task file path + context>", agentScope: "both", confirmProjectAgents: false)`.
