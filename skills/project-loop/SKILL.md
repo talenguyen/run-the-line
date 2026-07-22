@@ -42,11 +42,13 @@ Pick one task from the ready set. If multiple are ready, pick any — run them o
 
 ## 4. Run the task
 
-Spawn a sub-agent for the task. Output: "Loading `skills/run-task/SKILL.md` for task <id>." Seed the sub-agent with:
+Output: "Loading `skills/run-task/SKILL.md` for task <id>."
+
+Delegate run-task via a sub-agent. Seed with:
 - The task file (`docs/tasks/<id>-<slug>.md`)
 - The code the task touches
 
-**pi:** Use the `subagent` tool with `agentScope: "both"` and `confirmProjectAgents: false`: `subagent(agent: "run-task", task: "<task file path + context>", agentScope: "both", confirmProjectAgents: false)`.
+**pi:** `subagent(agent: "run-task", task: "<task file path + context>", agentScope: "both", confirmProjectAgents: false)`
 
 Wait for the sub-agent to finish. Read its output (branch, commit hash, status). Update the ledger.
 
