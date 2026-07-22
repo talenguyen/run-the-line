@@ -4,7 +4,7 @@
   "description": "A minimal Node.js project for testing run-the-line skills",
   "main": "src/index.js",
   "scripts": {
-    "test": "echo \"no tests yet\" && exit 1",
+    "test": "node --test tests/*.test.js",
     "lint": "echo \"no linter configured\"",
     "format": "echo \"no formatter configured\""
   },

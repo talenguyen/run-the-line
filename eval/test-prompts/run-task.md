@@ -1,9 +1,5 @@
-Task A (rate-limit-core) is ready. It needs a RateLimiter class with sliding window logic.
+Task A (A-sum) is ready. Its status is todo and all depends_on are empty. 
 
-Task work order:
-- Business rule 1: counter increments per request within window
-- Business rule 2: counter resets at window boundary
-- Acceptance criteria: [ ] Increment works, [ ] Window reset works, [ ] Over limit returns false
-- Edge cases: concurrency at boundary, exactly at limit
+Work in ${PROJECT_DIR}. Follow the run-task skill to implement this task. Write real code, run real tests, make real commits.
 
-You are in a Node.js project. Follow the run-task skill. For this simulation, do NOT actually create files or run commands — describe what you would do at each step.
+The project uses Node.js built-in test runner: `npm test` runs `node --test tests/*.test.js`.
