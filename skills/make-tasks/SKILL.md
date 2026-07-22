@@ -64,10 +64,15 @@ plan: docs/plan.md
 
 `status` values: `todo`, `in-progress`, `in-review`, `done`. Do not write `blocked` — derive it from `depends_on`.
 
+## Read the plan
+
+Read `docs/plan.md`. Extract the dependency graph (mermaid or text form). The task `depends_on` fields must produce the same graph.
+
 ## Verify dependencies
 
 Run these checks before presenting:
 
+- [ ] **Match plan-parts graph:** The dependency graph formed by task `depends_on` fields matches the plan-parts graph from `docs/plan.md` exactly — same nodes, same edges. Print both graphs side-by-side.
 - [ ] **Acyclicity:** The dependency graph has no cycles.
 - [ ] **Every dep exists:** Every `depends_on` id references an existing task.
 - [ ] **No over-declared deps:** Remove any dependency the task does not actually consume. Over-declaring kills parallelism for no reason.
@@ -81,6 +86,7 @@ Check for one missing case before presenting. It can be a missing task, a missin
 ## Done when
 
 - Create one task per part. List all task files or issue numbers.
+- Task dep graph matches plan-parts graph from `docs/plan.md`. Print both graphs side-by-side and confirm they match.
 - Verify the dependency graph has no cycles. Run the check and paste the output.
 - Confirm every `depends_on` id references an existing task.
 - Remove any over-declared dependency the task does not consume.
@@ -97,6 +103,7 @@ Run the self-review checklist. Log the result. Do not stop unless a safety bound
 
 Self-review checklist:
 - [ ] One task per part. List all task files or issue numbers.
+- [ ] Task dep graph matches plan-parts graph from `docs/plan.md`. Print both side-by-side.
 - [ ] Dependency graph has no cycles. Run the check.
 - [ ] Every `depends_on` id references an existing task.
 - [ ] Dep coverage at symbol level verified for each task. No missing producers, no over-declared deps.
