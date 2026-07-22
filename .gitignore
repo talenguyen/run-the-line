@@ -33,3 +33,6 @@ docs/tasks/
 
 # Lock files
 skills-lock.json
+
+# Local pi agent config
+.pi/
