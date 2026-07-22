@@ -1,6 +1,0 @@
-Pi Runner: work-order
-Skill: skills/work-order/SKILL.md
-Prompt: eval/test-prompts/work-order.md
-Output: eval/runs/work-order
-Done in 22972ms (~175 tokens)
-Transcript: eval/runs/work-order/transcript.md
