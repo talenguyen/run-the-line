@@ -52,6 +52,19 @@ echo " Target: ${TARGET_SCORE}% behavioral pass"
 echo "============================================"
 
 # ── Helpers ──
+# Skills that need a target project fixture
+NEEDS_FIXTURE="setup-line run-task inspect"
+
+prepare_fixture() {
+  local rd=$1
+  local fixture="${project_root}/fixtures/minimal-project"
+  if [ -d "$fixture" ]; then
+    cp -r "$fixture"/* "$rd"/ 2>/dev/null || true
+    cp -r "$fixture"/.gitignore "$rd"/ 2>/dev/null || true
+    (cd "$rd" && git init -q && git add -A && git commit -q -m "initial fixture" 2>/dev/null || true)
+  fi
+}
+
 run_behavioral() {
   local iter=$1
   local rd="${run_dir}/iter-${iter}"
@@ -59,16 +72,33 @@ run_behavioral() {
 
   echo -e "  ${BOLD}Running behavioral eval...${NC}"
 
+  # Prepare fixture for skills that need a target project
+  if echo "$NEEDS_FIXTURE" | grep -qw "$skill"; then
+    prepare_fixture "$rd"
+    echo "  Fixture prepared: $rd"
+  fi
+
+  # Expand ${PROJECT_DIR} in prompt
+  local prompt_text
+  if [ -f "$prompt_file" ]; then
+    prompt_text=$(cat "$prompt_file" | sed "s|\${PROJECT_DIR}|$rd|g")
+  else
+    prompt_text="Run the skill."
+  fi
+
   if [ -f "$answers_file" ]; then
     zsh eval/multi-turn-runner.sh run \
       --skill "$skill_file" \
-      --prompt "$(cat "$prompt_file" 2>/dev/null || echo 'Run the skill.')" \
+      --prompt "$prompt_text" \
       --answers "$answers_file" \
       --output-dir "$rd" 2>&1 | tail -3
   else
+    # Write prompt to temp file so pi-runner can read it
+    local tmp_prompt="${rd}/_prompt.txt"
+    echo "$prompt_text" > "$tmp_prompt"
     zsh eval/pi-runner.sh run \
       --skill "$skill_file" \
-      --prompt "$prompt_file" \
+      --prompt "$tmp_prompt" \
       --output-dir "$rd" 2>&1 | tail -3
   fi
 }

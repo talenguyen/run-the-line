@@ -1,0 +1,13 @@
+{
+  "name": "minimal-project",
+  "version": "1.0.0",
+  "description": "A minimal Node.js project for testing run-the-line skills",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "echo \"no tests yet\" && exit 1",
+    "lint": "echo \"no linter configured\"",
+    "format": "echo \"no formatter configured\""
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
