@@ -53,7 +53,7 @@ echo "============================================"
 
 # ── Helpers ──
 # Skills that need a target project fixture
-NEEDS_FIXTURE="setup-line run-task inspect"
+NEEDS_FIXTURE="setup-line run-task inspect make-tasks"
 
 prepare_fixture() {
   local rd=$1
