@@ -21,6 +21,15 @@ venv/
 # Test artifacts (temp fixtures)
 /tmp/
 
+# Eval run artifacts
+eval/runs/
+
 # Install test artifacts
 /.harness.md.tmp
 /AGENTS.md.tmp
+
+# Task artifacts from agent sessions
+docs/tasks/
+
+# Lock files
+skills-lock.json
