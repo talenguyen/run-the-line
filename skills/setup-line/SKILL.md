@@ -18,6 +18,8 @@ Create `AGENTS.md` at the target repo root. Use this exact template:
 
 **Detected stack:** _unset_
 **Baseline owner:** _unset_
+**Mode:** human _(change to `auto` to let agents self-review checkpoints)_
+**Static score baseline:** _unset_
 
 **Isolation checklist:**
 - [ ] Agent runs on a throwaway branch, worktree, or container — not the only checkout
@@ -139,6 +141,7 @@ Verify: `test -f .pi/agents/run-task.md && test -f .pi/agents/inspect.md`. Paste
 - `docs/architecture.md` exists with all 7 sections filled (Purpose, Architecture pattern, Tech stack, Directory map, Conventions, Key domain concepts, External integrations). Paste output of `test -f docs/architecture.md && grep -c '^## ' docs/architecture.md | xargs -I{} test {} -ge 7 && echo "PASS"`.
 - `AGENTS.md` references `docs/architecture.md` under a `## Project context` section. Paste output of `grep -q 'docs/architecture.md' AGENTS.md && echo "PASS"`.
 - `AGENTS.md` exists with all `[x]` boxes checked and today's year. Paste output of `grep -q '\[x\]' AGENTS.md && grep -q "$(date +%Y)" AGENTS.md && echo "PASS"`.
+- `AGENTS.md` declares Mode explicitly. Paste output of `grep -q 'Mode:' AGENTS.md && echo PASS`.
 - `AGENTS.md` contains the never-edit-gate-config rule and the gate-failure loop. Paste output of `grep -qiE 'never.*edit.*gate|never.*config' AGENTS.md && grep -qi 'read.*error.*fix.*re-run' AGENTS.md && echo "PASS"`.
 - `.pre-commit-config.yaml` exists with format, lint, type-check, and secret scan hooks. Paste output of `grep -qiE 'biome|prettier|eslint|tsc|type.check|secret|ruff|mypy' .pre-commit-config.yaml && echo "PASS"`.
 - A net-new violation was blocked. Paste the command and its blocked output.
