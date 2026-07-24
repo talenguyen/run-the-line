@@ -75,6 +75,12 @@ pre-commit run --all-files
 ## Stack
 TypeScript (ESM), Vitest, Biome, pre-commit. npm.
 
+## Project context
+Read `docs/architecture.md` before writing any code. It defines the architecture pattern, conventions, directory map, and domain concepts.
+- **Match existing patterns** — when adding code, follow the conventions and structure already present.
+- **Gate conventions are non-negotiable** — Biome/tsc rules override legacy style inconsistencies.
+- **When in doubt, open the architecture doc** — don't guess.
+
 ## Always
 - Write a failing test first, then the implementation.
 - Run gates before committing: `biome check`, `tsc --noEmit`, `vitest run`.

@@ -89,6 +89,12 @@ pre-commit run --all-files
 ## Stack
 Python 3.12, pytest, Ruff, mypy, pre-commit. pip.
 
+## Project context
+Read `docs/architecture.md` before writing any code. It defines the architecture pattern, conventions, directory map, and domain concepts.
+- **Match existing patterns** — when adding code, follow the conventions and structure already present.
+- **Gate conventions are non-negotiable** — Ruff/mypy rules override legacy style inconsistencies.
+- **When in doubt, open the architecture doc** — don't guess.
+
 ## Always
 - Write a failing test first, then the implementation.
 - Run gates before committing: `ruff check . && ruff format --check . && mypy . && pytest`.
