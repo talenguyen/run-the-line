@@ -15,6 +15,8 @@ Roll back or mitigate the live impact before analyzing. Do not skip this step.
 
 ## 2. Classify the escape
 
+Load `skills/systematic-debugging/SKILL.md`. Complete Phase 1-4 to find the root cause before classifying.
+
 | Defect was | Upstream fix |
 |---|---|
 | Wrong thing built | Add missing rule/AC/edge case to the work order |

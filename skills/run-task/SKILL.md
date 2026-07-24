@@ -87,6 +87,7 @@ Wait for the human to review. Two outcomes:
 | Spec is wrong — the feature should work differently | Stop. Surface to human. Update work-order together. |
 | Simple parameter change (threshold, limit, timeout) | Update the constant and the task file. Continue. |
 | Logic bug found during implementation | Fix it in the TDD cycle. Do not change the work order. |
+| Stuck on a failing test or gate — root cause unclear | Stop. Load `skills/systematic-debugging/SKILL.md`. Complete Phase 1 before touching code. |
 
 ## 6. Self-evaluate
 
