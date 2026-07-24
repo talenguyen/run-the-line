@@ -67,12 +67,12 @@ resolve_ref() {
 
 # --- check 0: prerequisites exist ------------------------------------
 if [ ! -d "$SKILLS_DIR" ]; then
-  fail "skills/ directory not found under $ROOT"
+  fail "install directory not found: $SKILLS_DIR"
   printf '\n%s problem(s) found.\n' "$fails"
   exit 1
 fi
 
-actual_skill_dirs="$(for d in "$SKILLS_DIR"/*/; do [ -e "$d" ] || continue; echo "$(basename "$d")"; done | sort)"
+actual_skill_dirs="$(for d in "$SKILLS_DIR"/*/; do [ -e "$d" ] || continue; name="$(basename "$d")"; [ "$name" = "docs" ] && continue; [ "$name" = "tools" ] && continue; echo "$name"; done | sort)"
 
 if [ -z "$actual_skill_dirs" ]; then
   fail "skills/ directory is empty"
