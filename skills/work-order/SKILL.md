@@ -10,6 +10,14 @@ Check `AGENTS.md` project-profile for `Mode:`. Default is `human`.
 - **human** — stop and wait for human approval at every checkpoint.
 - **auto** — run a gap scan before writing the work order, then self-review at each checkpoint. Only stop for human if: a security boundary, auth mechanism, data-handling model, or off-limits constraint changes.
 
+## Prerequisites
+
+Verify `AGENTS.md` exists at the repo root. If not found, stop and output:
+
+> "AGENTS.md not found. The repo has not been prepared for the line. Stop. Tell the user to start with the setup skill (see README.md for the pipeline order), then return here."
+
+Do not proceed until AGENTS.md exists.
+
 ## Guardrails
 
 - Keep the work order shorter than the code would be. It defines what correct looks like, not how to build it.

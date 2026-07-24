@@ -20,14 +20,22 @@ Each skill chains to the next — the agent will know which one to load after co
 
 | # | Skill | What it does |
 |---|-------|-------------|
-| 1 | `setup-line` | Set up the repo: isolation, pre-commit gates, agent rules. Run once. |
+| 1 | `setup-line` | Set up the repo: isolation, pre-commit gates, agent defs, agent rules. Run once. |
 | 2 | `work-order` | Vague ask → verifiable work order. **Human approves here (Gate 1).** |
 | 3 | `plan-parts` | Split into testable parts, draw the dependency graph. |
 | 4 | `make-tasks` | Create task artifacts. **Human approves here (Gate 2).** |
-| 5 | `project-loop` | Loop: pick ready task → TDD → review → merge → repeat. |
+| 5 | `project-loop` | Loop: pick ready task → TDD → review → merge → cleanup → repeat. |
 | 5 | `run-task` | One task, TDD: failing test → implement → gates → commit. |
 | 5 | `inspect` | Review diff against work order. Merge when green. |
 | 6 | `field-return` | Defect escaped: classify the station, add upstream check, log it. |
+
+**Cross-cutting skills:**
+
+| Skill | Use when |
+|-------|----------|
+| `delegate` | Spawning sub-agents — isolation, contract, supervision, cleanup |
+| `refactor` | Improving code structure without changing behavior |
+| `systematic-debugging` | Test failure, crash, or bug — root cause before any fix |
 
 ### Reference files
 

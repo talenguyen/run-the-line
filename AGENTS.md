@@ -19,6 +19,7 @@ Start at `setup-line`. Each skill chains to the next.
 13. **When editing a skill, run the behavioral eval loop.** `zsh eval/optimize-loop.sh <skill> --auto` grades agent output, auto-fixes failing assertions via pi, and commits improvements. Run it. If stuck after 3 iterations, flag to human.
 14. **Never edit `eval/RUBRIC.md`, `eval/score.sh`, `eval/assertions/*.json`, or `eval/llm-grader.py`.** These are the ground truth. Only edit `skills/*/SKILL.md`.
 15. **Propose changes before editing.** State what you will change and why. Do not edit until the human confirms.
+16. **When adding or removing a skill, update these docs:** README.md pipeline table, SKILL.md pipeline table, README.skills.md pipeline table. Run `bash tools/check-line.sh` — it validates doc freshness.
 
 _(Rules 12-14 are skill-dev rules — only apply in this repo, not in target repos.)_
 

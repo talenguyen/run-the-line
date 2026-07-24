@@ -16,7 +16,18 @@
 set -u
 
 ROOT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
-SKILLS_DIR="$ROOT"
+# Detect if running from source repo (skills/ subdir) or install (flat)
+if [ -d "$ROOT/skills" ] && [ -f "$ROOT/skills/setup-line/SKILL.md" ]; then
+  # Source repo: skills live in skills/ subdirectory
+  SKILLS_SOURCE="$ROOT/skills"
+  DOC_ROOT="$ROOT"
+else
+  # Install: skills are flat under ROOT
+  SKILLS_SOURCE="$ROOT"
+  DOC_ROOT="$ROOT"
+fi
+
+SKILLS_DIR="$SKILLS_SOURCE"
 TASKS_DIR="$ROOT/docs/tasks"
 
 fails=0
@@ -72,7 +83,7 @@ if [ ! -d "$SKILLS_DIR" ]; then
   exit 1
 fi
 
-actual_skill_dirs="$(for d in "$SKILLS_DIR"/*/; do [ -e "$d" ] || continue; name="$(basename "$d")"; [ "$name" = "docs" ] && continue; [ "$name" = "tools" ] && continue; echo "$name"; done | sort)"
+actual_skill_dirs="$(for d in "$SKILLS_DIR"/*/; do [ -e "$d" ] || continue; name="$(basename "$d")"; [ "$name" = "docs" ] && continue; [ "$name" = "tools" ] && continue; [ "$name" = "eval" ] && continue; [ "$name" = "skills" ] && continue; [ "${name#.}" != "$name" ] && continue; echo "$name"; done | sort)"
 
 if [ -z "$actual_skill_dirs" ]; then
   fail "skills/ directory is empty"
@@ -221,6 +232,25 @@ EOF
   done
   leftover="$(printf '%s' "$remaining" | tr '\n' ' ' | sed 's/[[:space:]]\{1,\}/ /g; s/^ //; s/ $//')"
   [ -z "$leftover" ] || fail "dependency cycle (or self-dependency) among tasks: $leftover"
+fi
+
+# --- check 7: doc freshness — pipeline tables reference every skill -----
+# Only checks docs that exist (some only exist in the source repo)
+for doc in "$DOC_ROOT/README.md" "$DOC_ROOT/README.skills.md"; do
+  [ -f "$doc" ] || continue
+  for skill_name in $actual_skill_dirs; do
+    if ! grep -q "\`$skill_name\`" "$doc" 2>/dev/null; then
+      fail "$(basename "$doc"): skill '$skill_name' not found in pipeline table"
+    fi
+  done
+done
+# Also check SKILL.md if it exists (source repo only)
+if [ -f "$DOC_ROOT/SKILL.md" ]; then
+  for skill_name in $actual_skill_dirs; do
+    if ! grep -q "\`$skill_name\`" "$DOC_ROOT/SKILL.md" 2>/dev/null; then
+      fail "SKILL.md: skill '$skill_name' not found in pipeline table"
+    fi
+  done
 fi
 
 # --- report ------------------------------------------------------------

@@ -33,7 +33,3 @@ docs/tasks/
 
 # Lock files
 skills-lock.json
-
-# Local pi agent config (agent definitions are tracked)
-.pi/
-!.pi/agents/

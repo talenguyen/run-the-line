@@ -10,6 +10,14 @@ Check `AGENTS.md` project-profile for `Mode:`. Default is `human`.
 - **human** — stop and wait for human approval.
 - **auto** — run the self-review checklist. Log the result. Proceed unless a safety boundary is hit.
 
+## Prerequisites
+
+Verify `AGENTS.md` exists at the repo root. If not found, stop and output:
+
+> "AGENTS.md not found. The repo has not been prepared for the line. Stop. Tell the user to start with the setup skill (see README.md for the pipeline order), then return here."
+
+Do not proceed until AGENTS.md exists.
+
 ## Guardrails
 
 - Never create tasks without verifying the dependency graph is acyclic.

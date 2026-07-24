@@ -22,20 +22,30 @@ This clones the repo and registers all skills. The `skills` CLI reads `skills.sh
 bash install.sh /path/to/your-project
 ```
 
-Installs skills into `.agents/skills/run-the-line/` — all skill directories, `tools/`, this `README.md`, and `docs/tutorial-python.md`. Scaffolds `docs/{specs,plans,tasks}` and injects rules + project profile into `AGENTS.md`.
+Installs skills into `.agents/skills/run-the-line/` — all skill directories, `tools/`, this `README.md`, and `docs/tutorial-python.md`. Copies `.pi/agents/` definitions for sub-agent delegation. Scaffolds `docs/{specs,plans,tasks}` and injects rules + project profile into `AGENTS.md`.
 
 ## Pipeline
 
+### Main line (run in order)
+
 | # | Skill | What it does |
 |---|-------|-------------|
-| 1 | `setup-line` | Set up isolation, install pre-commit gates, write agent rules. Run once per repo. |
+| 1 | `setup-line` | Set up isolation, install pre-commit gates, bootstrap agent defs. Run once per repo. |
 | 2 | `work-order` | Vague ask → verifiable work order. **Stop for approval.** |
 | 3 | `plan-parts` | Split into testable parts, draw dependency graph. |
 | 4 | `make-tasks` | Create task artifacts. **Stop for approval.** |
-| 5 | `project-loop` | Loop: pick ready task → run-task → inspect → merge → repeat. |
+| 5 | `project-loop` | Loop: pick ready task → run-task → inspect → cleanup → repeat. |
 | 5 | `run-task` | One task, TDD: failing test → implement → gates → commit. |
-| 5 | `inspect` | Review diff against work order. Merge when green. |
+| 5 | `inspect` | Review diff against work order, merge when green. |
 | 6 | `field-return` | Defect escaped: classify station, add upstream check, log it. |
+
+### Cross-cutting (use as needed)
+
+| Skill | Use when |
+|-------|----------|
+| `delegate` | Spawning sub-agents — isolation, contract, supervision, cleanup |
+| `refactor` | Improving code structure without changing behavior |
+| `systematic-debugging` | Test failure, crash, or bug — root cause before any fix |
 
 ## Cheat sheet
 
