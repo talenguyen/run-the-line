@@ -10,6 +10,14 @@ Check `AGENTS.md` project-profile for `Mode:`. Default is `human`.
 - **human** — stop and wait for human to review the TDD plan.
 - **auto** — self-review the TDD plan against the checklist. Log the result. Proceed unless a safety boundary is hit.
 
+## Prerequisites
+
+Verify `AGENTS.md` exists at the repo root. If not found, stop and output:
+
+> "AGENTS.md not found. The repo has not been prepared for the line. Stop. Tell the user to start with the setup skill (see README.md for the pipeline order), then return here."
+
+Do not proceed until AGENTS.md exists.
+
 ## Guardrails
 
 - Never bypass hooks with `--no-verify`.
@@ -18,10 +26,10 @@ Check `AGENTS.md` project-profile for `Mode:`. Default is `human`.
 
 ## 0. Clean room per task
 
-You are a sub-agent spawned by project-loop. Work with only the task file, the skill file, and the code the task touches.
+Load `skills/delegate/SKILL.md#isolation` for isolation rules. You are a sub-agent spawned by project-loop. Work with only the task file, the skill file, and the code the task touches.
 
 - Do not read other tasks, the ledger, or previous task transcripts.
-- If the task burns more than ~200k tokens, stop. Report to project-loop: the task is too vague or too big. Split it.
+- Stop and report to project-loop if the task burns more than ~200k tokens: the task is too vague or too big. Split it.
 - When done, report the result (commit hash, branch, status) and exit. Do not pick the next task.
 
 ## 1. Confirm readiness
@@ -107,6 +115,17 @@ Run the pre-commit gates. On failure: read the error, fix the exact issue, re-ru
 ## 8. Commit and hand off
 
 Commit with the task id in the message. Set `status: in-review`. Push the branch.
+
+Handoff format:
+
+```
+branch: <branch-name>
+commit: <commit-hash>
+status: in-review
+files-changed: <count>
+checks-run: <list of checks + results>
+risks: <any remaining risks or blockers>
+```
 
 ## Verification before claiming done
 
