@@ -16,7 +16,7 @@
 set -u
 
 ROOT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
-SKILLS_DIR="$ROOT/skills"
+SKILLS_DIR="$ROOT"
 TASKS_DIR="$ROOT/docs/tasks"
 
 fails=0
@@ -56,9 +56,10 @@ resolve_ref() {
     fi
     return 1
   fi
-  # skills/ prefix (legacy, from source repo)
+  # skills/ prefix (from source repo structure, strip for flat install)
   if printf '%s' "$ref" | grep -q '^skills/'; then
-    [ -f "$ROOT/$ref" ] && return 0
+    local flat_ref="$(printf '%s' "$ref" | sed 's|^skills/||')"
+    [ -f "$ROOT/$flat_ref" ] && return 0
     return 1
   fi
   return 1

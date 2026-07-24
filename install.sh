@@ -51,16 +51,16 @@ extract_profile() {
 echo "Installing Run‑the‑Line skills into: $TARGET"
 echo "  (skills home: $SKILLS_HOME)"
 
-# 1) skills — clean old install, copy new skills verbatim
-# Remove new-style skills/ directory
+# 1) skills — clean old install, copy each skill dir directly into $INSTALL
+# Remove old skills/ wrapper directory if it exists
 rm -rf "$INSTALL/skills"
-# Remove old-style flat skill directories (from installs before skills/ wrapper)
+# Remove old flat skill directories
 for old_skill in delegate field-return inspect make-tasks plan-parts project-loop refactor run-task setup-line systematic-debugging work-order; do
   rm -rf "$INSTALL/$old_skill"
 done
 mkdir -p "$INSTALL"
-cp -R "$SRC/skills" "$INSTALL/"
-echo "  ✓ skills/ ($(find "$INSTALL/skills" -name 'SKILL.md' | wc -l | tr -d ' ') skills)"
+cp -R "$SRC/skills"/* "$INSTALL/"
+echo "  ✓ skills/ ($(find "$INSTALL" -maxdepth 2 -name 'SKILL.md' | wc -l | tr -d ' ') skills)"
 
 # 2) tools — copy verbatim
 rm -rf "$INSTALL/tools"
