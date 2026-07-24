@@ -69,6 +69,15 @@ if [ -f "$SRC/docs/tutorial-python.md" ]; then
   echo "  ✓ docs/tutorial-python.md"
 fi
 
+# 3b) Pi sub-agent definitions — project-loop needs these to spawn run-task + inspect
+mkdir -p "$TARGET/.pi/agents"
+for agent in run-task inspect; do
+  if [ -f "$SRC/.pi/agents/${agent}.md" ]; then
+    cp "$SRC/.pi/agents/${agent}.md" "$TARGET/.pi/agents/${agent}.md"
+  fi
+done
+echo "  ✓ .pi/agents/ (run-task + inspect sub-agent config)"
+
 # 4) README.md — methodology + install guide
 if [ -f "$SRC/README.md" ]; then
   cp "$SRC/README.md" "$INSTALL/README.md"
