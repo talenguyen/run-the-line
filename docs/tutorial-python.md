@@ -1,6 +1,6 @@
 # Tutorial: Build a Python CLI with the Line
 
-Walk through all six pipeline steps to build a small Python project from a vague ask to
+Walk through the pipeline to build a small Python project from a vague ask to
 merged code. Uses local `docs/tasks/` mode (Path B).
 
 **Feature:** expense-tracker — a CLI that adds expenses to a CSV and shows summaries.
@@ -28,6 +28,9 @@ Agent creates `AGENTS.md` at the project root:
 # expense-tracker — Agent Guide
 ## Stack
 Python 3.12, pytest, Ruff, mypy, pre-commit. pip.
+**Mode:** auto
+## Project context
+Read `docs/architecture.md` before writing any code.
 ## Always
 - Write a failing test first, then the implementation.
 - Run gates before committing: `ruff check . && ruff format --check . && mypy . && pytest`.
@@ -37,6 +40,8 @@ Python 3.12, pytest, Ruff, mypy, pre-commit. pip.
 - Edit pyproject.toml, mypy.ini, or .pre-commit-config.yaml. If needed, stop and propose separately.
 - Delete or weaken a test to pass. Fix the code.
 - Commit secrets or add a dependency without noting why.
+## Gate failure loop
+1. Read the error. 2. Fix that specific issue. 3. Re-run the same gate. 4. Proceed when green.
 ```
 
 **Human confirms:** a clean commit passes hooks. Line exists.
@@ -211,13 +216,16 @@ branch: feat/csv-storage
 
 ---
 
-## Step 5 — project-loop (3 laps)
+## Step 5 — project-loop (4 laps)
 
 **Agent loads:** `project-loop`
 
+Project-loop delegates each task to a sub-agent running `run-task`, then inspects the diff
+via a sub-agent running `inspect`, verifies gates, merges, and cleans up the branch.
+
 ### Lap 1: Task A (CSV storage)
 
-Agent loads `run-task`.
+Project-loop spawns `run-task` sub-agent with the task file and assignment contract.
 
 **TDD plan:**
 ```text
@@ -249,11 +257,12 @@ Agent runs: `pytest` — red. Implements `write_expense` in `expense_tracker/sto
 
 Commits to `feat/csv-storage`. Status → `in-review`.
 
-Human reviews, merges. Status → `done`.
+Project-loop spawns `inspect` sub-agent. Inspector checks AC, reviews diff, confirms
+gates green. Verdict: approve. Project-loop merges, deletes branch. Status → `done`.
 
 ### Lap 2: Task B (Summary calculator)
 
-Same flow. TDD plan → reject once → implement → gates → merge. A and B are both `done`. C and D unblock.
+Same flow. TDD plan → reject once → implement → gates → inspect → merge → cleanup. A and B are both `done`. C and D unblock.
 
 ### Lap 3: Task C (CLI wiring)
 
@@ -299,5 +308,5 @@ then fix the comparison (`>` to `>=` or use `Decimal`).
 | 2 (TDD plan) | Missing newline-in-description case | Bug caught before code written |
 | 2 (reject once) | Category-with-commas test wasn't in first plan | Spec gap closed |
 | 3 (gates) | Ruff flagged unused import, mypy caught type mismatch | Mechanical defects self-fixed |
-| 4 (inspect) | Human checked budget-logic judgment call | Design decision verified |
+| 4 (inspect) | Inspector checked budget-logic judgment call | Design decision verified |
 | 5 (field return) | Float comparison near boundary | Upstream test added |
