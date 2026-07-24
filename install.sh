@@ -51,8 +51,13 @@ extract_profile() {
 echo "Installing Run‑the‑Line skills into: $TARGET"
 echo "  (skills home: $SKILLS_HOME)"
 
-# 1) skills — copy each skill directory verbatim (no path rewriting needed)
+# 1) skills — clean old install, copy new skills verbatim
+# Remove new-style skills/ directory
 rm -rf "$INSTALL/skills"
+# Remove old-style flat skill directories (from installs before skills/ wrapper)
+for old_skill in delegate field-return inspect make-tasks plan-parts project-loop refactor run-task setup-line systematic-debugging work-order; do
+  rm -rf "$INSTALL/$old_skill"
+done
 mkdir -p "$INSTALL"
 cp -R "$SRC/skills" "$INSTALL/"
 echo "  ✓ skills/ ($(find "$INSTALL/skills" -name 'SKILL.md' | wc -l | tr -d ' ') skills)"
@@ -153,11 +158,13 @@ elif grep -q '<!-- run-the-line:start -->' "$TARGET/AGENTS.md"; then
   rm -f "$_pf"
   echo "  ✓ $TARGET/AGENTS.md (rules updated, project profile preserved)"
 else
-  # No marker blocks yet: append rules, then profile
+  # No marker blocks yet: append rules only (project-profile already exists from setup-line or project template)
   printf '\n' >> "$TARGET/AGENTS.md"
   cat "$_rules_tmp" >> "$TARGET/AGENTS.md"
-  extract_profile "$TARGET/AGENTS.md" >> "$TARGET/AGENTS.md"
-  echo "  ✓ $TARGET/AGENTS.md (rules + profile appended; your existing content kept)"
+  if ! grep -q '<!-- project-profile:start -->' "$TARGET/AGENTS.md"; then
+    extract_profile "$TARGET/AGENTS.md" >> "$TARGET/AGENTS.md"
+  fi
+  echo "  ✓ $TARGET/AGENTS.md (rules appended; your existing content kept)"
 fi
 rm -f "$_rules_tmp"
 
