@@ -15,6 +15,15 @@
         "inspect",
         "field-return"
       ]
+    },
+    {
+      "title": "Cross-cutting",
+      "description": "Use as needed — delegation, refactoring, and systematic debugging.",
+      "skills": [
+        "delegate",
+        "refactor",
+        "systematic-debugging"
+      ]
     }
   ]
 }

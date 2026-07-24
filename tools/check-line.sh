@@ -17,7 +17,7 @@ set -u
 
 ROOT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 # Detect if running from source repo (skills/ subdir) or install (flat)
-if [ -d "$ROOT/skills" ] && [ -f "$ROOT/skills/setup-line/SKILL.md" ]; then
+if [ -d "$ROOT/skills" ] && [ -n "$(ls "$ROOT/skills"/*/SKILL.md 2>/dev/null | head -1)" ]; then
   # Source repo: skills live in skills/ subdirectory
   SKILLS_SOURCE="$ROOT/skills"
   DOC_ROOT="$ROOT"

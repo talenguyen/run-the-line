@@ -22,14 +22,20 @@ status: todo
 TASK
 }
 
-# make_fixture: creates a dir with skills/, docs/, README.md (like installed structure)
+# make_fixture: creates a dir with skills/, docs/, README.md (like source repo structure)
 make_fixture() {
   local d
   d="$(mktemp -d)"
-  # Copy skills from source (they use skills/ prefix in cross-refs)
+  # Copy skills from source
   cp -R "$REPO_ROOT/skills" "$d/skills"
-  # Create a minimal README and tutorial
-  echo "# Test" > "$d/README.md"
+  # Create README.md with all skill references (for doc-freshness check)
+  printf '# Test Pipeline\n\n' > "$d/README.md"
+  for s in "$d/skills"/*/; do
+    [ -d "$s" ] || continue
+    name="$(basename "$s")"
+    printf '`%s`\n' "$name" >> "$d/README.md"
+  done
+  # Create minimal tutorial
   mkdir -p "$d/docs"
   echo "# Tutorial" > "$d/docs/tutorial-python.md"
   mkdir -p "$d/docs/tasks"

@@ -109,7 +109,7 @@ if [ ! -f "$TARGET/docs/field-returns.md" ]; then
 
 Station 5 log. One entry per defect that escaped past review or into production; name the
 station that should have caught it and the upstream check you added. See
-\`${SKILLS_HOME}/skills/field-return/SKILL.md\` for the procedure.
+\`${SKILLS_HOME}/field-return/SKILL.md\` for the procedure.
 
 ## Metrics
 Reviewed at 30 / 60 / 90 days. Hook-bypass target is zero.
